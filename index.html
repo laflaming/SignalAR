@@ -2040,7 +2040,82 @@ window.addEventListener("pagehide",persistSession);
 refreshNetwork();
 renderMini();
 drawChart();
-$("cvState").textContent = "Облегчённый режим готов";
+$("cvState").innerHTML =
+ '<button id="enableCV">Включить AR-трекинг</button>';
+
+$("enableCV").onclick = function(){
+
+ this.disabled = true;
+ this.textContent = "Загрузка AR…";
+
+ let finished = false;
+
+ const script = document.createElement("script");
+
+ script.src =
+  "https://docs.opencv.org/4.10.0/opencv.js";
+
+ script.async = true;
+
+ function ready(lib){
+  if(finished || !lib) return;
+
+  if(typeof lib.Mat !== "function" ||
+     typeof lib.calcOpticalFlowPyrLK !== "function")
+   return;
+
+  try{
+   const test = new lib.Mat();
+   test.delete();
+  }catch{
+   return;
+  }
+
+  finished = true;
+  clearInterval(check);
+  clearTimeout(timeout);
+
+  CV = lib;
+
+  $("cvState").textContent = "● AR-трекинг готов";
+  $("cvState").style.color = "#43e89a";
+
+  statusText("AR готов · Направьте камеру на пол");
+ }
+
+ function failed(){
+  if(finished) return;
+
+  finished = true;
+  clearInterval(check);
+  clearTimeout(timeout);
+
+  $("cvState").textContent =
+   "AR недоступен · Базовый режим работает";
+
+  $("cvState").style.color = "#ff9f0a";
+ }
+
+ const check = setInterval(()=>{
+  if(window.cv) ready(window.cv);
+ },500);
+
+ const timeout = setTimeout(failed,45000);
+
+ script.onload = ()=>{
+  const lib = window.cv;
+
+  if(lib && typeof lib.then === "function"){
+   lib.then(value=>{ready(value);},failed);
+  }else{
+   ready(lib);
+  }
+ };
+
+ script.onerror = failed;
+
+ document.head.appendChild(script);
+};
 
 requestAnimationFrame(animationLoop);
 </script>
