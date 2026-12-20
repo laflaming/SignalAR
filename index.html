@@ -9,10 +9,6 @@
 
 <title>SignalAR</title>
 
-<script async
- src="https://docs.opencv.org/4.10.0/opencv.js">
-</script>
-
 <style>
 *{
  box-sizing:border-box;
@@ -2044,7 +2040,7 @@ window.addEventListener("pagehide",persistSession);
 refreshNetwork();
 renderMini();
 drawChart();
-loadCV();
+$("cvState").textContent = "Облегчённый режим готов";
 
 requestAnimationFrame(animationLoop);
 </script>
