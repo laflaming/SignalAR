@@ -1,713 +1,1356 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport"
+ content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
 
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1,
-    maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>SignalAR</title>
 
-  <meta name="theme-color" content="#090a0c">
-  <meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+* {
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
 
-  <title>SignalAR</title>
+:root {
+  color-scheme:dark;
+  --green:#38e68c;
+  --muted:#a2a9b6;
+}
 
-  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
+body {
+  margin:0;
+  background:#090b10;
+  color:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,
+              "Segoe UI",sans-serif;
+  overflow:hidden;
+}
 
-  <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+button,input,select {
+  font:inherit;
+  color:inherit;
+}
 
-    body {
-      margin: 0;
-      overflow: hidden;
-      color: white;
-      background: #090a0c;
-      font-family: -apple-system, BlinkMacSystemFont,
-        "Segoe UI", sans-serif;
-    }
+button {
+  border:none;
+  cursor:pointer;
+  transition:transform .15s;
+}
 
-    #arjs-video {
-      z-index: 0 !important;
-    }
+button:active {
+  transform:scale(.95);
+}
 
-    a-scene {
-      position: fixed !important;
-      inset: 0;
-      z-index: 1;
-    }
+video {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  background:#10141b;
+}
 
-    .overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      pointer-events: none;
-      padding:
-        calc(env(safe-area-inset-top) + 18px)
-        18px
-        calc(env(safe-area-inset-bottom) + 16px);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
+.shade {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(
+    #0008,transparent 42%,transparent 55%,#0009
+  );
+}
 
-    button, input {
-      pointer-events: auto;
-      font: inherit;
-      color: white;
-    }
+.app {
+  position:fixed;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  padding:
+    calc(env(safe-area-inset-top) + 15px)
+    16px
+    calc(env(safe-area-inset-bottom) + 15px);
+  pointer-events:none;
+}
 
-    button {
-      border: none;
-      cursor: pointer;
-    }
+.app button,.app input,.app select {
+  pointer-events:auto;
+}
 
-    .glass {
-      background: rgba(15, 18, 24, 0.67);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      border-radius: 26px;
-      box-shadow: 0 8px 32px #0003;
-    }
+.glass {
+  background:rgba(18,22,30,.78);
+  border:1px solid #ffffff1c;
+  border-radius:25px;
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  box-shadow:0 10px 40px #0003;
+}
 
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
+.header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
 
-    .brand {
-      font-size: 23px;
-      font-weight: 750;
-      letter-spacing: -1px;
-      text-shadow: 0 2px 10px #000;
-    }
+.logo {
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:-1.4px;
+  text-shadow:0 2px 8px #000;
+}
 
-    .brand span {
-      color: #30d158;
-    }
+.logo span {
+  color:var(--green);
+}
 
-    .version {
-      background: #111a;
-      padding: 7px 12px;
-      font-size: 11px;
-      border-radius: 20px;
-    }
+.badge {
+  border-radius:30px;
+  background:#111b;
+  font-size:11px;
+  padding:8px 13px;
+  color:#ddd;
+}
 
-    .panel {
-      padding: 18px 20px;
-    }
+.panel {
+  padding:17px 19px;
+}
 
-    #network {
-      width: 100%;
-      border: 0;
-      outline: none;
-      background: transparent;
-      font-size: 16px;
-      font-weight: 600;
-    }
+.network {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+}
 
-    .quality {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      margin: 12px 0;
-    }
+.network button {
+  background:#ffffff14;
+  border-radius:15px;
+  padding:8px 13px;
+  font-size:13px;
+}
 
-    #score {
-      font-size: 58px;
-      font-weight: 700;
-      letter-spacing: -3px;
-      font-variant-numeric: tabular-nums;
-      color: #aaa;
-    }
+#networkName {
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:72%;
+  font-weight:600;
+}
 
-    #qualityText {
-      font-weight: 600;
-      font-size: 17px;
-    }
+.quality {
+  display:flex;
+  align-items:center;
+  gap:17px;
+  margin:10px 0;
+}
 
-    .subtitle {
-      font-size: 12px;
-      opacity: .6;
-      margin-top: 5px;
-    }
+#score {
+  font-size:62px;
+  font-weight:750;
+  letter-spacing:-4px;
+  min-width:87px;
+  line-height:1.1;
+  font-variant-numeric:tabular-nums;
+}
 
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding-top: 14px;
-      border-top: 1px solid #ffffff20;
-    }
+#description {
+  font-weight:600;
+  font-size:17px;
+}
 
-    .metric strong {
-      display: block;
-      font-size: 17px;
-      font-variant-numeric: tabular-nums;
-    }
+.muted {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:5px;
+}
 
-    .metric small {
-      display: block;
-      margin-top: 4px;
-      color: #aaa;
-      font-size: 12px;
-    }
+#chart {
+  display:block;
+  width:100%;
+  height:42px;
+  margin-bottom:10px;
+}
 
-    .crosshair {
-      position: fixed;
-      left: 50%;
-      top: 53%;
-      transform: translate(-50%, -50%);
-      width: 34px;
-      height: 34px;
-      border: 1px solid #ffffffaa;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-    }
+.metrics {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  border-top:1px solid #ffffff18;
+  padding-top:13px;
+}
 
-    .crosshair::after {
-      content: "";
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: white;
-    }
+.metrics strong {
+  display:block;
+  font-size:17px;
+  font-variant-numeric:tabular-nums;
+}
 
-    .status {
-      padding: 12px 16px;
-      text-align: center;
-      font-size: 13px;
-      margin-bottom: 12px;
-      border-radius: 20px;
-    }
+.metrics small {
+  display:block;
+  font-size:11px;
+  margin-top:5px;
+  color:var(--muted);
+}
 
-    .controls {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      padding: 12px;
-    }
+.spacer {
+  flex:1;
+  display:grid;
+  place-items:center;
+}
 
-    .secondary {
-      width: 86px;
-      background: none;
-      font-size: 13px;
-      color: #eee;
-    }
+.reticle {
+  width:55px;
+  height:55px;
+  border-radius:50%;
+  border:1px solid #ffffffa0;
+  display:grid;
+  place-items:center;
+  background:#0002;
+}
 
-    .secondary b {
-      display: block;
-      font-size: 23px;
-      margin-bottom: 5px;
-    }
+#dot {
+  width:13px;
+  height:13px;
+  border-radius:50%;
+  background:#bbb;
+  box-shadow:0 0 20px currentColor;
+}
 
-    #scan {
-      width: 76px;
-      height: 76px;
-      border: 4px solid #fff;
-      border-radius: 50%;
-      background: transparent;
-      padding: 5px;
-    }
+#message {
+  margin:12px 0;
+  padding:12px 15px;
+  text-align:center;
+  font-size:13px;
+}
 
-    #scan div {
-      width: 100%;
-      height: 100%;
-      background: white;
-      border-radius: 50%;
-      transition: .25s;
-    }
+.toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-around;
+  padding:12px;
+}
 
-    #scan.active div {
-      width: 30px;
-      height: 30px;
-      margin: auto;
-      background: #ff453a;
-      border-radius: 8px;
-    }
+.tool {
+  background:none;
+  min-width:78px;
+  font-size:12px;
+}
 
-    .legend {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 14px;
-      font-size: 11px;
-      text-shadow: 0 1px 5px #000;
-    }
+.tool b {
+  display:block;
+  font-size:25px;
+  margin-bottom:5px;
+  font-weight:400;
+}
 
-    .legend i {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      margin-right: 4px;
-    }
-  </style>
+#scan {
+  width:74px;
+  height:74px;
+  border-radius:50%;
+  padding:5px;
+  border:3px solid white;
+  background:#0002;
+}
+
+#scan div {
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  background:white;
+  transition:.2s;
+}
+
+#scan.active div {
+  width:28px;
+  height:28px;
+  margin:auto;
+  background:#ff4e58;
+  border-radius:7px;
+}
+
+#startScreen {
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(circle at 50% 30%,#13382e,#090b10 62%);
+  z-index:20;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:30px;
+}
+
+.intro {
+  max-width:420px;
+  text-align:center;
+}
+
+.intro h1 {
+  margin:20px 0 10px;
+  letter-spacing:-2px;
+  font-size:43px;
+}
+
+.intro h1 span {
+  color:var(--green);
+}
+
+.intro p {
+  color:#afb8c3;
+  line-height:1.55;
+  font-size:15px;
+}
+
+.radar {
+  width:145px;
+  height:145px;
+  margin:0 auto;
+  position:relative;
+  border:1px solid #38e68c55;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:
+    radial-gradient(circle,#38e68c25,transparent 70%);
+}
+
+.radar:before {
+  content:"";
+  position:absolute;
+  width:95px;
+  height:95px;
+  border-radius:50%;
+  border:1px solid #38e68c88;
+}
+
+.radar:after {
+  content:"";
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  background:#38e68c;
+  box-shadow:0 0 35px #38e68c;
+}
+
+.primary {
+  display:block;
+  width:100%;
+  background:var(--green);
+  color:#04170e;
+  border-radius:18px;
+  padding:17px;
+  font-weight:700;
+  margin:12px 0;
+}
+
+.secondary {
+  display:block;
+  width:100%;
+  padding:15px;
+  border-radius:18px;
+  background:#ffffff0d;
+  margin:10px 0;
+}
+
+.sheet {
+  position:fixed;
+  inset:0;
+  z-index:15;
+  background:#0c0f15;
+  padding:
+    calc(env(safe-area-inset-top) + 20px)
+    18px
+    calc(env(safe-area-inset-bottom) + 25px);
+  overflow:auto;
+}
+
+.hidden {
+  display:none!important;
+}
+
+.sheetHeader {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+}
+
+.sheetHeader h2 {
+  font-size:25px;
+  margin:0;
+  letter-spacing:-.8px;
+}
+
+.close {
+  border-radius:50%;
+  background:#ffffff14;
+  width:38px;
+  height:38px;
+  font-size:23px;
+}
+
+#map {
+  display:block;
+  width:100%;
+  aspect-ratio:1;
+  border-radius:20px;
+  background:#161b24;
+  border:1px solid #ffffff20;
+  touch-action:manipulation;
+}
+
+.legend {
+  height:7px;
+  border-radius:20px;
+  background:linear-gradient(
+    90deg,#ff453a,#ff9f0a,#ffd60a,#38e68c
+  );
+  margin-top:16px;
+}
+
+.labels {
+  display:flex;
+  justify-content:space-between;
+  font-size:11px;
+  color:#aaa;
+  margin-top:7px;
+}
+
+#mapStats {
+  border-radius:18px;
+  background:#ffffff08;
+  padding:15px;
+  line-height:1.7;
+  margin-top:18px;
+  font-size:14px;
+}
+
+.field {
+  display:block;
+  width:100%;
+  margin:12px 0;
+  border:1px solid #ffffff20;
+  border-radius:16px;
+  padding:15px;
+  font-size:16px;
+  background:#ffffff08;
+  outline:none;
+}
+
+.saved {
+  display:flex;
+  width:100%;
+  justify-content:space-between;
+  text-align:left;
+  padding:19px 15px;
+  background:#ffffff09;
+  border-radius:16px;
+  margin-bottom:10px;
+}
+
+.saved small {
+  color:#98a4af;
+}
+
+.danger {
+  color:#ff626a;
+}
+
+.hint {
+  color:#adb5c2;
+  font-size:13px;
+  line-height:1.6;
+}
+
+.row {
+  display:flex;
+  gap:10px;
+}
+
+.row button {
+  flex:1;
+}
+
+@media(max-height:700px) {
+  #chart {height:23px}
+  #score {font-size:44px}
+  .panel {padding:12px 16px}
+  .reticle {width:36px;height:36px}
+  #scan {width:60px;height:60px}
+}
+</style>
 </head>
 
 <body>
 
-  <a-scene
-    embedded
-    vr-mode-ui="enabled: false"
-    device-orientation-permission-ui="enabled: false"
-    renderer="alpha: true; antialias: true"
-    arjs="sourceType: webcam; debugUIEnabled: false;">
+<video id="camera" autoplay muted playsinline></video>
+<div class="shade"></div>
 
-    <a-marker
-      id="marker"
-      preset="hiro"
-      emitevents="true">
+<main class="app">
 
-      <a-entity id="points"></a-entity>
-
-    </a-marker>
-
-    <a-entity
-      id="camera"
-      camera
-      position="0 0 0">
-    </a-entity>
-
-  </a-scene>
-
-  <div class="overlay">
-
-    <div>
-      <div class="header">
-        <div class="brand">Signal<span>AR</span></div>
-        <div class="version">BETA 0.1</div>
-      </div>
-
-      <div class="glass panel">
-
-        <input
-          id="network"
-          value="Домашний Wi-Fi"
-          maxlength="60"
-          aria-label="Название сети">
-
-        <div class="quality">
-          <div id="score">—</div>
-
-          <div>
-            <div id="qualityText">Измерение...</div>
-            <div class="subtitle">
-              Качество соединения · HTTP
-            </div>
-          </div>
-        </div>
-
-        <div class="metrics">
-          <div class="metric">
-            <strong id="ping">—</strong>
-            <small>Задержка</small>
-          </div>
-
-          <div class="metric">
-            <strong id="jitter">—</strong>
-            <small>Jitter</small>
-          </div>
-
-          <div class="metric">
-            <strong id="timeouts">—</strong>
-            <small>Сбои</small>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-    <div class="crosshair"></div>
-
-    <div>
-      <div class="legend">
-        <span><i style="background:#30d158"></i>Отлично</span>
-        <span><i style="background:#ffd60a"></i>Средне</span>
-        <span><i style="background:#ff453a"></i>Плохо</span>
-      </div>
-
-      <div class="glass status" id="status">
-        Наведите камеру на маркер Hiro
-      </div>
-
-      <div class="glass controls">
-
-        <button class="secondary" id="export">
-          <b>⇩</b>
-          Экспорт
-        </button>
-
-        <button id="scan" aria-label="Сканирование">
-          <div></div>
-        </button>
-
-        <button class="secondary" id="clear">
-          <b>↻</b>
-          Очистить
-        </button>
-
-      </div>
-    </div>
-
+  <div class="header">
+    <div class="logo">Signal<span>AR</span></div>
+    <div class="badge">BETA 0.2</div>
   </div>
 
-  <script>
-    const $ = id => document.getElementById(id);
+  <section class="glass panel">
 
-    const marker = $("marker");
-    const camera = $("camera");
-    const container = $("points");
+    <div class="network">
+      <div id="networkName">HONOR</div>
+      <button onclick="openNetworks()">Сменить</button>
+    </div>
 
-    // Ширина внешнего чёрного квадрата маркера.
-    const MARKER_SIZE = 0.16;
+    <div class="quality">
+      <div id="score">—</div>
+      <div>
+        <div id="description">Ожидание</div>
+        <div class="muted">Качество интернета / 100</div>
+      </div>
+    </div>
 
-    // Расстояние между точками в метрах.
-    const POINT_INTERVAL = 0.35;
+    <canvas id="chart" width="640" height="84"></canvas>
 
-    let scanning = false;
-    let tracking = false;
-    let score = null;
-    let lastPosition = null;
-    let lastMeasurement = 0;
-    let networkMetrics = null;
+    <div class="metrics">
+      <div>
+        <strong id="latency">—</strong>
+        <small>Задержка HTTP</small>
+      </div>
 
-    const history = [];
+      <div>
+        <strong id="jitter">—</strong>
+        <small>Jitter</small>
+      </div>
 
-    function storageKey() {
-      return "signalar:" + $("network").value.trim();
-    }
+      <div>
+        <strong id="failures">—</strong>
+        <small>Сбои запросов</small>
+      </div>
+    </div>
 
-    function loadPoints() {
-      try {
-        return JSON.parse(
-          localStorage.getItem(storageKey()) || "[]"
-        );
-      } catch {
-        return [];
+  </section>
+
+  <div class="spacer">
+    <div class="reticle">
+      <div id="dot"></div>
+    </div>
+  </div>
+
+  <div class="glass" id="message">
+    Нажмите кнопку для начала
+  </div>
+
+  <div class="glass toolbar">
+    <button class="tool" onclick="openMap()">
+      <b>▦</b>Карта
+    </button>
+
+    <button id="scan" onclick="toggleScan()"
+      aria-label="Начать или остановить измерение">
+      <div></div>
+    </button>
+
+    <button class="tool" onclick="openNetworks()">
+      <b>≋</b>Сети
+    </button>
+  </div>
+
+</main>
+
+<div id="startScreen">
+  <div class="intro">
+
+    <div class="radar"></div>
+
+    <h1>Signal<span>AR</span></h1>
+
+    <p>
+      Исследуйте качество соединения
+      в разных частях помещения.
+    </p>
+
+    <button class="primary" onclick="start(true)">
+      Открыть камеру
+    </button>
+
+    <button class="secondary" onclick="start(false)">
+      Работать без камеры
+    </button>
+
+    <p style="font-size:12px">
+      Изображение камеры остаётся на устройстве.
+      Положение замеров отмечается вручную.
+    </p>
+
+  </div>
+</div>
+
+<section class="sheet hidden" id="mapSheet">
+
+  <div class="sheetHeader">
+    <h2>Карта покрытия</h2>
+    <button class="close" onclick="closeSheets()">×</button>
+  </div>
+
+  <h3 id="mapNetwork"></h3>
+
+  <p class="hint" id="mapHint">
+    Коснитесь карты в том месте, где вы находитесь.
+    Карта — условный план вашей комнаты.
+  </p>
+
+  <canvas id="map" width="700" height="700"></canvas>
+
+  <div class="legend"></div>
+
+  <div class="labels">
+    <span>Плохо</span>
+    <span>Средне</span>
+    <span>Отлично</span>
+  </div>
+
+  <div id="mapStats"></div>
+
+  <div class="row">
+    <button class="secondary" onclick="undoPoint()">
+      Отменить точку
+    </button>
+
+    <button class="secondary" onclick="exportMap()">
+      Экспорт JSON
+    </button>
+  </div>
+
+  <button class="secondary danger" onclick="clearMap()">
+    Очистить карту
+  </button>
+
+</section>
+
+<section class="sheet hidden" id="networkSheet">
+
+  <div class="sheetHeader">
+    <h2>Мои сети</h2>
+    <button class="close" onclick="closeSheets()">×</button>
+  </div>
+
+  <p class="hint">
+    Safari не сообщает сайту название подключённой сети.
+    Выберите её вручную после подключения.
+  </p>
+
+  <div id="networkList"></div>
+
+  <h3>Добавить сеть</h3>
+
+  <input id="newName" class="field"
+    placeholder="Название сети" maxlength="60">
+
+  <select id="newType" class="field">
+    <option value="Wi-Fi">Wi-Fi</option>
+    <option value="Wi-Fi 2.4 GHz">Wi-Fi 2.4 GHz</option>
+    <option value="Wi-Fi 5 GHz">Wi-Fi 5 GHz</option>
+    <option value="LTE">Мобильная LTE</option>
+    <option value="5G">Мобильная 5G</option>
+    <option value="Другая">Другая</option>
+  </select>
+
+  <button class="primary" onclick="addNetwork()">
+    Создать карту сети
+  </button>
+
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const STORAGE_KEY = "signalAR-v02";
+
+let database;
+
+try {
+  database = JSON.parse(
+    localStorage.getItem(STORAGE_KEY)
+  );
+} catch {}
+
+if (!database || !Array.isArray(database.networks)
+    || !database.networks.length) {
+  database = {
+    selected:0,
+    networks:[
+      {
+        name:"HONOR",
+        type:"Wi-Fi",
+        points:[]
+      },
+      {
+        name:"Мобильный интернет",
+        type:"LTE",
+        points:[]
       }
-    }
+    ]
+  };
+}
 
-    let points = loadPoints();
+let scanning = false;
+let history = [];
+let currentMetrics = null;
+let lastResult = 0;
+let generation = 0;
+let pending = null;
+let started = false;
+let storageWarning = false;
 
-    function savePoints() {
-      try {
-        localStorage.setItem(
-          storageKey(),
-          JSON.stringify(points)
-        );
-      } catch {
-        $("status").textContent =
-          "Не удалось сохранить карту. Выполните экспорт.";
-      }
-    }
+function network() {
+  return database.networks[database.selected];
+}
 
-    function clamp(value) {
-      return Math.max(0, Math.min(100, value));
-    }
-
-    function getColor(value) {
-      if (value >= 85) return "#30d158";
-      if (value >= 70) return "#92e653";
-      if (value >= 55) return "#ffd60a";
-      if (value >= 35) return "#ff9f0a";
-      return "#ff453a";
-    }
-
-    function getLabel(value) {
-      if (value >= 85) return "Отличная связь";
-      if (value >= 70) return "Хорошая связь";
-      if (value >= 55) return "Средняя связь";
-      if (value >= 35) return "Нестабильная";
-      return "Плохая связь";
-    }
-
-    async function probe() {
-      const start = performance.now();
-      const controller = new AbortController();
-
-      const timer = setTimeout(
-        () => controller.abort(),
-        2500
+function save() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(database)
+    );
+  } catch {
+    if (!storageWarning) {
+      alert(
+        "Нет доступа к локальному хранилищу. " +
+        "Экспортируйте карту перед закрытием."
       );
+      storageWarning = true;
+    }
+  }
+}
 
-      let latency = null;
+function color(score) {
+  if (score === null) return "#8e939e";
+  if (score >= 85) return "#38e68c";
+  if (score >= 70) return "#9be368";
+  if (score >= 55) return "#ffd60a";
+  if (score >= 35) return "#ff9f0a";
+  return "#ff453a";
+}
 
-      try {
-        const url = new URL(location.href);
+function description(score) {
+  if (score >= 85) return "Отличная связь";
+  if (score >= 70) return "Хорошая связь";
+  if (score >= 55) return "Средняя связь";
+  if (score >= 35) return "Нестабильная";
+  return "Плохая связь";
+}
 
-        url.searchParams.set(
-          "_probe",
-          Math.random().toString(36).slice(2)
-        );
+function clamp(number) {
+  return Math.max(0,Math.min(100,number));
+}
 
-        const response = await fetch(url, {
-          method: "HEAD",
-          cache: "no-store",
-          signal: controller.signal
+function refreshNetwork() {
+  $("networkName").textContent =
+    network().name + " · " + network().type;
+}
+
+async function start(withCamera) {
+  if (started) return;
+  started = true;
+
+  $("startScreen").classList.add("hidden");
+
+  if (withCamera) {
+    try {
+      const stream =
+        await navigator.mediaDevices.getUserMedia({
+          video:{
+            facingMode:{ideal:"environment"},
+            width:{ideal:1280},
+            height:{ideal:720}
+          },
+          audio:false
         });
 
-        if (response.ok) {
-          latency = performance.now() - start;
+      $("camera").srcObject = stream;
+      await $("camera").play();
+
+    } catch {
+      alert(
+        "Камера недоступна. Проверьте HTTPS " +
+        "и разрешение камеры в Safari. " +
+        "Измерения можно продолжить без неё."
+      );
+    }
+  }
+
+  toggleScan();
+  measurementLoop();
+}
+
+async function probe() {
+  const controller = new AbortController();
+  pending = controller;
+
+  const token = generation;
+
+  const timer = setTimeout(
+    () => controller.abort(),3000
+  );
+
+  let result = {
+    latency:null,
+    error:null
+  };
+
+  try {
+    const url = new URL(location.href);
+    url.hash = "";
+    url.searchParams.set("_measurement",Date.now());
+
+    const begin = performance.now();
+
+    const response = await fetch(url,{
+      method:"HEAD",
+      cache:"no-store",
+      signal:controller.signal
+    });
+
+    if (response.ok) {
+      result.latency = performance.now() - begin;
+    } else {
+      result.error = "HTTP " + response.status;
+    }
+
+  } catch (error) {
+    result.error =
+      error.name === "AbortError"
+      ? "Тайм-аут"
+      : "Ошибка соединения";
+  } finally {
+    clearTimeout(timer);
+    if (pending === controller) pending = null;
+  }
+
+  if (
+    token !== generation ||
+    !scanning ||
+    document.hidden
+  ) return;
+
+  history.push(result);
+
+  if (history.length > 12) {
+    history.shift();
+  }
+
+  recalculate();
+}
+
+async function measurementLoop() {
+  while (true) {
+    if (scanning && !document.hidden) {
+      await probe();
+    }
+
+    await new Promise(resolve =>
+      setTimeout(resolve,650)
+    );
+  }
+}
+
+function recalculate() {
+  const valid = history
+    .map(item => item.latency)
+    .filter(item => item !== null);
+
+  const failures =
+    100 * (history.length - valid.length)
+    / history.length;
+
+  $("failures").textContent =
+    Math.round(failures) + "%";
+
+  drawChart();
+
+  if (valid.length < 3) {
+    currentMetrics = null;
+
+    $("score").textContent = "—";
+    $("score").style.color = "#aaa";
+    $("latency").textContent = "—";
+    $("jitter").textContent = "—";
+    $("dot").style.background = "#aaa";
+
+    $("description").textContent =
+      history.length >= 3 && !valid.length
+      ? "Нет ответа сервера"
+      : "Сбор данных";
+
+    $("message").textContent =
+      history.length >= 3 && !valid.length
+      ? "Проверьте сеть или доступность сервера"
+      : "Измеряем соединение...";
+
+    refreshMapHint();
+    return;
+  }
+
+  const avg =
+    valid.reduce((a,b) => a+b,0)
+    / valid.length;
+
+  let jitter = 0;
+
+  for (let i=1;i<valid.length;i++) {
+    jitter += Math.abs(valid[i]-valid[i-1]);
+  }
+
+  jitter /= valid.length-1;
+
+  // Начальная эвристика оценки HTTP-соединения.
+  // Не является оценкой RSSI.
+  const latencyScore =
+    clamp(100-Math.max(0,avg-20)*0.55);
+
+  const jitterScore =
+    clamp(100-jitter*1.8);
+
+  const score = Math.round(
+    (latencyScore*0.6+jitterScore*0.4)
+    * Math.pow(1-failures/100,2)
+  );
+
+  currentMetrics = {
+    latency:Math.round(avg),
+    jitter:Math.round(jitter),
+    failures:Number(failures.toFixed(1)),
+    score,
+    samples:history.length
+  };
+
+  lastResult = Date.now();
+
+  $("score").textContent = score;
+  $("score").style.color = color(score);
+
+  $("dot").style.background = color(score);
+  $("dot").style.color = color(score);
+
+  $("description").textContent =
+    description(score);
+
+  $("latency").textContent =
+    Math.round(avg)+" мс";
+
+  $("jitter").textContent =
+    Math.round(jitter)+" мс";
+
+  $("message").textContent =
+    "● Измерение · " +
+    network().points.length +
+    " точек · Откройте карту";
+
+  refreshMapHint();
+}
+
+function drawChart() {
+  const canvas = $("chart");
+  const ctx = canvas.getContext("2d");
+
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.clearRect(0,0,w,h);
+
+  ctx.strokeStyle = "#ffffff15";
+  ctx.lineWidth = 1;
+
+  for (let y=15;y<h;y+=24) {
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(w,y);
+    ctx.stroke();
+  }
+
+  let previous = null;
+
+  history.forEach((item,i) => {
+    const x = 8+i*(w-16)/11;
+
+    if (item.latency === null) {
+      ctx.fillStyle = "#ff453a";
+      ctx.fillRect(x-3,4,6,h-8);
+      previous = null;
+      return;
+    }
+
+    const y = h-8-Math.min(
+      1,item.latency/180
+    )*(h-16);
+
+    const c = color(
+      clamp(100-item.latency*0.5)
+    );
+
+    if (previous) {
+      ctx.strokeStyle = c;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(previous.x,previous.y);
+      ctx.lineTo(x,y);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fill();
+
+    previous = {x,y};
+  });
+}
+
+function resetMeasurements() {
+  generation++;
+
+  if (pending) pending.abort();
+
+  history = [];
+  currentMetrics = null;
+  lastResult = 0;
+
+  $("score").textContent = "—";
+  $("score").style.color = "#aaa";
+  $("latency").textContent = "—";
+  $("jitter").textContent = "—";
+  $("failures").textContent = "—";
+  $("description").textContent = "Сбор данных";
+  $("dot").style.background = "#aaa";
+
+  drawChart();
+}
+
+function toggleScan() {
+  scanning = !scanning;
+
+  $("scan").classList.toggle(
+    "active",scanning
+  );
+
+  resetMeasurements();
+
+  $("message").textContent = scanning
+    ? "Начинаем измерение..."
+    : "Измерение остановлено";
+
+  if (!scanning) {
+    $("description").textContent = "Пауза";
+  }
+}
+
+function closeSheets() {
+  $("mapSheet").classList.add("hidden");
+  $("networkSheet").classList.add("hidden");
+}
+
+function openMap() {
+  closeSheets();
+
+  $("mapSheet").classList.remove("hidden");
+
+  $("mapNetwork").textContent =
+    network().name+" · "+network().type;
+
+  refreshMapHint();
+  drawMap();
+}
+
+function refreshMapHint() {
+  if (!scanning) {
+    $("mapHint").textContent =
+      "Для добавления точек запустите измерение.";
+    return;
+  }
+
+  if (!currentMetrics ||
+      currentMetrics.samples < 6) {
+    $("mapHint").textContent =
+      "Остановитесь в нужном месте. Собираем данные...";
+    return;
+  }
+
+  $("mapHint").textContent =
+    "Сейчас: "+currentMetrics.score+
+    "/100 · "+currentMetrics.latency+
+    " мс. Коснитесь карты в месте вашего замера.";
+}
+
+$("map").addEventListener("click",event => {
+  if (!scanning ||
+      !currentMetrics ||
+      currentMetrics.samples < 6 ||
+      Date.now()-lastResult > 4500) {
+
+    alert(
+      "Дождитесь свежих измерений. " +
+      "Перед отметкой желательно постоять " +
+      "на месте около 8–10 секунд."
+    );
+
+    return;
+  }
+
+  const rect = $("map").getBoundingClientRect();
+
+  const x = (event.clientX-rect.left)/rect.width;
+  const y = (event.clientY-rect.top)/rect.height;
+
+  network().points.push({
+    x,y,
+    ...currentMetrics,
+    timestamp:Date.now()
+  });
+
+  save();
+  drawMap();
+  resetMeasurements();
+  refreshMapHint();
+});
+
+function drawMap() {
+  const canvas = $("map");
+  const ctx = canvas.getContext("2d");
+
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.clearRect(0,0,w,h);
+
+  ctx.fillStyle = "#151b24";
+  ctx.fillRect(0,0,w,h);
+
+  ctx.strokeStyle = "#ffffff13";
+  ctx.lineWidth = 1;
+
+  for (let i=0;i<=14;i++) {
+    const n = i*w/14;
+
+    ctx.beginPath();
+    ctx.moveTo(n,0);
+    ctx.lineTo(n,h);
+    ctx.moveTo(0,n);
+    ctx.lineTo(w,n);
+    ctx.stroke();
+  }
+
+  const points = network().points;
+
+  // Локальная интерполяция соседних измерений.
+  // Неизмеренные дальние области остаются пустыми.
+  if (points.length) {
+    const step = 8;
+
+    for (let x=0;x<w;x+=step) {
+      for (let y=0;y<h;y+=step) {
+        let total = 0;
+        let weights = 0;
+        let nearest = Infinity;
+
+        for (const point of points) {
+          const dx = point.x*w-x;
+          const dy = point.y*h-y;
+          const d2 = dx*dx+dy*dy;
+
+          if (d2>120*120) continue;
+
+          const weight = 1/(d2+250);
+
+          total += point.score*weight;
+          weights += weight;
+          nearest = Math.min(nearest,d2);
         }
-      } catch {
-        latency = null;
-      } finally {
-        clearTimeout(timer);
-      }
 
-      history.push(latency);
+        if (!weights) continue;
 
-      if (history.length > 12) {
-        history.shift();
-      }
+        ctx.globalAlpha =
+          0.5*(1-Math.sqrt(nearest)/120);
 
-      updateMetrics();
-    }
-
-    function updateMetrics() {
-      const valid = history.filter(v => v !== null);
-
-      const failureRate =
-        (history.length - valid.length)
-        / history.length * 100;
-
-      $("timeouts").textContent =
-        Math.round(failureRate) + "%";
-
-      if (valid.length < 3) {
-        score = null;
-        $("score").textContent = "—";
-        $("ping").textContent = "—";
-        $("jitter").textContent = "—";
-        $("qualityText").textContent =
-          valid.length ? "Сбор данных..." : "Нет ответа";
-        return;
-      }
-
-      const avg =
-        valid.reduce((a, b) => a + b, 0)
-        / valid.length;
-
-      let jitter = 0;
-
-      for (let i = 1; i < valid.length; i++) {
-        jitter += Math.abs(valid[i] - valid[i - 1]);
-      }
-
-      jitter /= valid.length - 1;
-
-      score = Math.round(
-        clamp(100 - Math.max(0, avg - 20) * 0.5) * 0.4
-        + clamp(100 - jitter * 1.5) * 0.3
-        + clamp(100 - failureRate * 5) * 0.3
-      );
-
-      networkMetrics = {
-        latency: Math.round(avg),
-        jitter: Math.round(jitter),
-        failureRate: Number(failureRate.toFixed(1))
-      };
-
-      lastMeasurement = Date.now();
-
-      $("score").textContent = score;
-      $("score").style.color = getColor(score);
-
-      $("qualityText").textContent = getLabel(score);
-
-      $("ping").textContent =
-        Math.round(avg) + " ms";
-
-      $("jitter").textContent =
-        Math.round(jitter) + " ms";
-    }
-
-    async function measurementLoop() {
-      while (true) {
-        if (!document.hidden) {
-          await probe();
-        }
-
-        await new Promise(resolve =>
-          setTimeout(resolve, 500)
-        );
+        ctx.fillStyle = color(total/weights);
+        ctx.fillRect(x,y,step,step);
       }
     }
+  }
 
-    function renderPoint(point) {
-      const sphere = document.createElement("a-sphere");
+  ctx.globalAlpha = 1;
 
-      sphere.setAttribute(
-        "position",
-        `${point.x / MARKER_SIZE}
-         ${point.y / MARKER_SIZE}
-         ${point.z / MARKER_SIZE}`
-      );
+  for (const point of points) {
+    const x = point.x*w;
+    const y = point.y*h;
 
-      sphere.setAttribute(
-        "radius",
-        0.045 / MARKER_SIZE
-      );
+    ctx.fillStyle = color(point.score);
+    ctx.strokeStyle = "#ffffffcc";
+    ctx.lineWidth = 2;
 
-      sphere.setAttribute(
-        "material",
-        `shader: flat;
-         color: ${getColor(point.score)};
-         transparent: true;
-         opacity: 0.85`
-      );
+    ctx.beginPath();
+    ctx.arc(x,y,19,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
 
-      container.appendChild(sphere);
-    }
+    ctx.fillStyle = "#10151c";
+    ctx.font = "bold 16px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
 
-    function renderMap() {
-      container.replaceChildren();
+    ctx.fillText(
+      String(point.score),x,y
+    );
+  }
 
-      for (const point of points) {
-        renderPoint(point);
-      }
-    }
+  if (!points.length) {
+    ctx.fillStyle = "#9da9bd";
+    ctx.font = "23px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      "Коснитесь для добавления точки",
+      w/2,h/2
+    );
+  }
 
-    function getPosition() {
-      const vector = new THREE.Vector3();
+  const avg = points.length
+    ? Math.round(
+        points.reduce((s,p)=>s+p.score,0)
+        /points.length
+      )
+    : "—";
 
-      camera.object3D.getWorldPosition(vector);
+  const poor = points.filter(
+    point => point.score<55
+  ).length;
 
-      marker.object3D.worldToLocal(vector);
+  $("mapStats").innerHTML =
+    "Измерений: <b>"+points.length+"</b><br>"+
+    "Средняя оценка: <b>"+avg+"</b><br>"+
+    "Проблемных точек: <b>"+poor+"</b><br>"+
+    "<span class='muted'>Цвет между точками — " +
+    "приблизительная интерполяция.</span>";
+}
 
-      vector.multiplyScalar(MARKER_SIZE);
+function undoPoint() {
+  network().points.pop();
+  save();
+  drawMap();
+}
 
-      return vector;
-    }
+function clearMap() {
+  if (!confirm(
+    "Очистить все измерения выбранной сети?"
+  )) return;
 
-    function recordPoint(position) {
-      const point = {
-        x: position.x,
-        y: position.y,
-        z: position.z,
-        score,
-        metrics: { ...networkMetrics },
-        time: Date.now()
-      };
+  network().points = [];
 
-      points.push(point);
+  save();
+  drawMap();
+}
 
-      renderPoint(point);
-      savePoints();
+function exportMap() {
+  const contents = {
+    version:"0.2",
+    source:"HTTP HEAD",
+    coordinateSystem:"normalized-manual-2d",
+    endpoint:location.origin,
+    exportedAt:new Date().toISOString(),
+    network:network()
+  };
 
-      lastPosition = position.clone();
-    }
+  const blob = new Blob(
+    [JSON.stringify(contents,null,2)],
+    {type:"application/json"}
+  );
 
-    marker.addEventListener("markerFound", () => {
-      tracking = true;
-    });
+  const url = URL.createObjectURL(blob);
 
-    marker.addEventListener("markerLost", () => {
-      tracking = false;
-    });
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "SignalAR-"+Date.now()+".json";
 
-    $("scan").addEventListener("click", () => {
-      scanning = !scanning;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 
-      $("scan").classList.toggle("active", scanning);
+  setTimeout(
+    ()=>URL.revokeObjectURL(url),
+    30000
+  );
+}
 
-      lastPosition = null;
-    });
+function openNetworks() {
+  closeSheets();
 
-    $("network").addEventListener("change", () => {
-      scanning = false;
-      $("scan").classList.remove("active");
+  $("networkSheet").classList.remove("hidden");
 
-      points = loadPoints();
-      lastPosition = null;
+  const list = $("networkList");
+  list.replaceChildren();
 
-      history.length = 0;
-      score = null;
+  database.networks.forEach((item,index)=>{
+    const button = document.createElement("button");
+    button.className = "saved";
 
-      renderMap();
-    });
+    const name = document.createElement("span");
 
-    $("clear").addEventListener("click", () => {
-      if (!confirm("Удалить измерения этой сети?")) {
-        return;
-      }
+    name.textContent =
+      (index===database.selected ? "✓ " : "")+
+      item.name+" · "+item.type;
 
-      points = [];
-      lastPosition = null;
+    const count = document.createElement("small");
 
-      savePoints();
-      renderMap();
-    });
+    count.textContent =
+      item.points.length+" точек";
 
-    $("export").addEventListener("click", () => {
-      const data = {
-        network: $("network").value,
-        markerSize: MARKER_SIZE,
-        source: "HTTP",
-        points
-      };
+    button.append(name,count);
 
-      const blob = new Blob(
-        [JSON.stringify(data, null, 2)],
-        { type: "application/json" }
-      );
+    button.onclick = ()=>{
+      database.selected = index;
+      save();
+      refreshNetwork();
+      resetMeasurements();
+      closeSheets();
+    };
 
-      const url = URL.createObjectURL(blob);
+    list.appendChild(button);
+  });
+}
 
-      const link = document.createElement("a");
+function addNetwork() {
+  const name = $("newName").value.trim();
 
-      link.href = url;
-      link.download = "SignalAR-map.json";
-      link.click();
+  if (!name) {
+    alert("Укажите название сети");
+    return;
+  }
 
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-    });
+  database.networks.push({
+    name,
+    type:$("newType").value,
+    points:[]
+  });
 
-    setInterval(() => {
-      if (!tracking) {
-        $("status").textContent =
-          "Наведите камеру на маркер Hiro";
-        return;
-      }
+  database.selected = database.networks.length-1;
 
-      if (!scanning) {
-        $("status").textContent =
-          `Маркер найден · ${points.length} точек`;
-        return;
-      }
+  $("newName").value="";
 
-      if (
-        score === null ||
-        Date.now() - lastMeasurement > 4000
-      ) {
-        $("status").textContent =
-          "Ожидание измерения сети...";
-        return;
-      }
+  save();
+  refreshNetwork();
+  resetMeasurements();
+  closeSheets();
+}
 
-      const position = getPosition();
+document.addEventListener("visibilitychange",()=>{
+  if (scanning) {
+    resetMeasurements();
+  }
+});
 
-      if (
-        !lastPosition ||
-        position.distanceTo(lastPosition) >= POINT_INTERVAL
-      ) {
-        recordPoint(position);
-      }
+refreshNetwork();
+drawChart();
+</script>
 
-      $("status").textContent =
-        `● Сканирование · ${points.length} точек`;
-
-    }, 500);
-
-    renderMap();
-    measurementLoop();
-  </script>
 </body>
 </html>
