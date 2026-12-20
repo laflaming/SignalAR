@@ -4,1352 +4,2049 @@
 <meta charset="UTF-8">
 <meta name="viewport"
  content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090b10">
+<meta name="theme-color" content="#0b1016">
 <meta name="apple-mobile-web-app-capable" content="yes">
 
 <title>SignalAR</title>
 
+<script async
+ src="https://docs.opencv.org/4.10.0/opencv.js">
+</script>
+
 <style>
-* {
-  box-sizing:border-box;
-  -webkit-tap-highlight-color:transparent;
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
 }
 
-:root {
-  color-scheme:dark;
-  --green:#38e68c;
-  --muted:#a2a9b6;
+:root{
+ color-scheme:dark;
+ --green:#43e89a;
+ --muted:#a2aab9;
 }
 
-body {
-  margin:0;
-  background:#090b10;
-  color:#fff;
-  font-family:-apple-system,BlinkMacSystemFont,
-              "Segoe UI",sans-serif;
-  overflow:hidden;
+body{
+ margin:0;
+ background:#090d13;
+ color:white;
+ font-family:-apple-system,BlinkMacSystemFont,
+ "Segoe UI",sans-serif;
+ overflow:hidden;
 }
 
-button,input,select {
-  font:inherit;
-  color:inherit;
+button,input,select{
+ font:inherit;
+ color:inherit;
 }
 
-button {
-  border:none;
-  cursor:pointer;
-  transition:transform .15s;
+button{
+ cursor:pointer;
+ border:0;
+ background:#ffffff12;
+ padding:12px 16px;
+ border-radius:16px;
+ transition:transform .15s;
 }
 
-button:active {
-  transform:scale(.95);
+button:active{
+ transform:scale(.95);
 }
 
-video {
-  position:fixed;
-  inset:0;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  background:#10141b;
+.hidden{
+ display:none!important;
 }
 
-.shade {
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  background:linear-gradient(
-    #0008,transparent 42%,transparent 55%,#0009
-  );
+#video,#ar{
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:cover;
 }
 
-.app {
-  position:fixed;
-  inset:0;
-  display:flex;
-  flex-direction:column;
-  padding:
-    calc(env(safe-area-inset-top) + 15px)
-    16px
-    calc(env(safe-area-inset-bottom) + 15px);
-  pointer-events:none;
+#video{
+ background:#111821;
 }
 
-.app button,.app input,.app select {
-  pointer-events:auto;
+#ar{
+ pointer-events:none;
+ z-index:1;
 }
 
-.glass {
-  background:rgba(18,22,30,.78);
-  border:1px solid #ffffff1c;
-  border-radius:25px;
-  backdrop-filter:blur(24px);
-  -webkit-backdrop-filter:blur(24px);
-  box-shadow:0 10px 40px #0003;
+.shade{
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ background:linear-gradient(
+ #0008,transparent 40%,transparent 65%,#0009
+ );
 }
 
-.header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:14px;
+.glass{
+ background:rgba(15,20,29,.76);
+ border:1px solid #ffffff1c;
+ border-radius:24px;
+ backdrop-filter:blur(24px);
+ -webkit-backdrop-filter:blur(24px);
+ box-shadow:0 8px 35px #0003;
 }
 
-.logo {
-  font-size:25px;
-  font-weight:800;
-  letter-spacing:-1.4px;
-  text-shadow:0 2px 8px #000;
+#app{
+ position:fixed;
+ inset:0;
+ z-index:2;
+ padding:
+ calc(env(safe-area-inset-top) + 12px)
+ 16px
+ calc(env(safe-area-inset-bottom) + 12px);
+ display:flex;
+ flex-direction:column;
+ pointer-events:none;
 }
 
-.logo span {
-  color:var(--green);
+#app button{
+ pointer-events:auto;
 }
 
-.badge {
-  border-radius:30px;
-  background:#111b;
-  font-size:11px;
-  padding:8px 13px;
-  color:#ddd;
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:12px;
 }
 
-.panel {
-  padding:17px 19px;
+.logo{
+ font-weight:800;
+ font-size:25px;
+ letter-spacing:-1.3px;
+ text-shadow:0 2px 10px #000;
 }
 
-.network {
-  display:flex;
-  gap:12px;
-  align-items:center;
-  justify-content:space-between;
+.logo span{
+ color:var(--green);
 }
 
-.network button {
-  background:#ffffff14;
-  border-radius:15px;
-  padding:8px 13px;
-  font-size:13px;
+.badge{
+ font-size:11px;
+ background:#111b;
+ border:1px solid #ffffff16;
+ border-radius:25px;
+ padding:8px 12px;
 }
 
-#networkName {
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  max-width:72%;
-  font-weight:600;
+.panel{
+ padding:15px 18px;
 }
 
-.quality {
-  display:flex;
-  align-items:center;
-  gap:17px;
-  margin:10px 0;
+.network{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
 }
 
-#score {
-  font-size:62px;
-  font-weight:750;
-  letter-spacing:-4px;
-  min-width:87px;
-  line-height:1.1;
-  font-variant-numeric:tabular-nums;
+#networkName{
+ font-size:15px;
+ font-weight:600;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
 }
 
-#description {
-  font-weight:600;
-  font-size:17px;
+.network button{
+ padding:7px 12px;
+ font-size:12px;
 }
 
-.muted {
-  font-size:12px;
-  color:var(--muted);
-  margin-top:5px;
+.quality{
+ display:flex;
+ align-items:center;
+ gap:17px;
+ margin-top:8px;
 }
 
-#chart {
-  display:block;
-  width:100%;
-  height:42px;
-  margin-bottom:10px;
+#score{
+ font-size:54px;
+ font-weight:750;
+ letter-spacing:-3px;
+ min-width:77px;
+ font-variant-numeric:tabular-nums;
 }
 
-.metrics {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:8px;
-  border-top:1px solid #ffffff18;
-  padding-top:13px;
+#qualityText{
+ font-size:16px;
+ font-weight:600;
 }
 
-.metrics strong {
-  display:block;
-  font-size:17px;
-  font-variant-numeric:tabular-nums;
+.muted{
+ font-size:12px;
+ color:var(--muted);
+ line-height:1.5;
 }
 
-.metrics small {
-  display:block;
-  font-size:11px;
-  margin-top:5px;
-  color:var(--muted);
+#chart{
+ width:100%;
+ height:36px;
+ display:block;
+ margin-bottom:8px;
 }
 
-.spacer {
-  flex:1;
-  display:grid;
-  place-items:center;
+.metrics{
+ border-top:1px solid #ffffff16;
+ padding-top:11px;
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
 }
 
-.reticle {
-  width:55px;
-  height:55px;
-  border-radius:50%;
-  border:1px solid #ffffffa0;
-  display:grid;
-  place-items:center;
-  background:#0002;
+.metrics strong{
+ font-size:17px;
+ display:block;
+ font-variant-numeric:tabular-nums;
 }
 
-#dot {
-  width:13px;
-  height:13px;
-  border-radius:50%;
-  background:#bbb;
-  box-shadow:0 0 20px currentColor;
+.metrics small{
+ display:block;
+ margin-top:4px;
+ font-size:11px;
+ color:var(--muted);
 }
 
-#message {
-  margin:12px 0;
-  padding:12px 15px;
-  text-align:center;
-  font-size:13px;
+.space{
+ flex:1;
+ min-height:0;
 }
 
-.toolbar {
-  display:flex;
-  align-items:center;
-  justify-content:space-around;
-  padding:12px;
+.cross{
+ position:fixed;
+ left:50%;
+ top:50%;
+ transform:translate(-50%,-50%);
+ width:42px;
+ height:42px;
+ border:1px solid #ffffffaa;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ background:#0002;
 }
 
-.tool {
-  background:none;
-  min-width:78px;
-  font-size:12px;
+#dot{
+ width:10px;
+ height:10px;
+ border-radius:50%;
+ background:white;
+ box-shadow:0 0 18px currentColor;
 }
 
-.tool b {
-  display:block;
-  font-size:25px;
-  margin-bottom:5px;
-  font-weight:400;
+.miniRow{
+ display:flex;
+ align-items:flex-end;
+ justify-content:space-between;
+ gap:12px;
+ margin-bottom:10px;
 }
 
-#scan {
-  width:74px;
-  height:74px;
-  border-radius:50%;
-  padding:5px;
-  border:3px solid white;
-  background:#0002;
+#miniButton{
+ padding:5px;
+ border-radius:20px;
 }
 
-#scan div {
-  width:100%;
-  height:100%;
-  border-radius:50%;
-  background:white;
-  transition:.2s;
+#mini{
+ width:108px;
+ height:108px;
+ display:block;
+ border-radius:16px;
 }
 
-#scan.active div {
-  width:28px;
-  height:28px;
-  margin:auto;
-  background:#ff4e58;
-  border-radius:7px;
+#count{
+ padding:11px 15px;
+ font-size:13px;
 }
 
-#startScreen {
-  position:fixed;
-  inset:0;
-  background:
-    radial-gradient(circle at 50% 30%,#13382e,#090b10 62%);
-  z-index:20;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:30px;
+#status{
+ padding:12px 15px;
+ text-align:center;
+ font-size:13px;
+ margin-bottom:12px;
+ border-radius:18px;
 }
 
-.intro {
-  max-width:420px;
-  text-align:center;
+.toolbar{
+ display:flex;
+ justify-content:space-around;
+ align-items:center;
+ padding:11px 5px;
 }
 
-.intro h1 {
-  margin:20px 0 10px;
-  letter-spacing:-2px;
-  font-size:43px;
+.tool{
+ background:none;
+ font-size:12px;
+ min-width:80px;
+ padding:5px;
 }
 
-.intro h1 span {
-  color:var(--green);
+.tool b{
+ display:block;
+ font-size:24px;
+ font-weight:400;
+ margin-bottom:4px;
 }
 
-.intro p {
-  color:#afb8c3;
-  line-height:1.55;
-  font-size:15px;
+#scan{
+ border:3px solid white;
+ width:72px;
+ height:72px;
+ padding:5px;
+ background:transparent;
+ border-radius:50%;
 }
 
-.radar {
-  width:145px;
-  height:145px;
-  margin:0 auto;
-  position:relative;
-  border:1px solid #38e68c55;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  background:
-    radial-gradient(circle,#38e68c25,transparent 70%);
+#scan div{
+ width:100%;
+ height:100%;
+ background:white;
+ border-radius:50%;
+ transition:.25s;
 }
 
-.radar:before {
-  content:"";
-  position:absolute;
-  width:95px;
-  height:95px;
-  border-radius:50%;
-  border:1px solid #38e68c88;
+#scan.active div{
+ width:28px;
+ height:28px;
+ margin:auto;
+ background:#ff525a;
+ border-radius:7px;
 }
 
-.radar:after {
-  content:"";
-  width:30px;
-  height:30px;
-  border-radius:50%;
-  background:#38e68c;
-  box-shadow:0 0 35px #38e68c;
+#intro{
+ position:fixed;
+ inset:0;
+ z-index:20;
+ display:grid;
+ place-items:center;
+ padding:28px;
+ overflow:auto;
+ background:radial-gradient(
+ circle at 50% 26%,
+ #143d31,#0a1018 55%,#080c12
+ );
 }
 
-.primary {
-  display:block;
-  width:100%;
-  background:var(--green);
-  color:#04170e;
-  border-radius:18px;
-  padding:17px;
-  font-weight:700;
-  margin:12px 0;
+.introContent{
+ max-width:420px;
+ text-align:center;
 }
 
-.secondary {
-  display:block;
-  width:100%;
-  padding:15px;
-  border-radius:18px;
-  background:#ffffff0d;
-  margin:10px 0;
+.radar{
+ width:155px;
+ height:155px;
+ border-radius:50%;
+ border:1px solid #43e89a44;
+ display:grid;
+ place-items:center;
+ margin:20px auto;
+ position:relative;
 }
 
-.sheet {
-  position:fixed;
-  inset:0;
-  z-index:15;
-  background:#0c0f15;
-  padding:
-    calc(env(safe-area-inset-top) + 20px)
-    18px
-    calc(env(safe-area-inset-bottom) + 25px);
-  overflow:auto;
+.radar:before{
+ content:"";
+ width:100px;
+ height:100px;
+ border-radius:50%;
+ border:1px solid #43e89a88;
+ position:absolute;
 }
 
-.hidden {
-  display:none!important;
+.radar:after{
+ content:"";
+ width:35px;
+ height:35px;
+ background:#43e89a;
+ border-radius:50%;
+ box-shadow:0 0 45px #43e89a;
 }
 
-.sheetHeader {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:18px;
+h1{
+ font-size:44px;
+ letter-spacing:-2px;
+ margin:15px 0;
 }
 
-.sheetHeader h2 {
-  font-size:25px;
-  margin:0;
-  letter-spacing:-.8px;
+h1 span{
+ color:var(--green);
 }
 
-.close {
-  border-radius:50%;
-  background:#ffffff14;
-  width:38px;
-  height:38px;
-  font-size:23px;
+.introContent p{
+ font-size:15px;
+ color:#aeb9c6;
+ line-height:1.6;
 }
 
-#map {
-  display:block;
-  width:100%;
-  aspect-ratio:1;
-  border-radius:20px;
-  background:#161b24;
-  border:1px solid #ffffff20;
-  touch-action:manipulation;
+.primary{
+ display:block;
+ width:100%;
+ background:var(--green);
+ color:#041d10;
+ font-weight:700;
+ padding:17px;
+ margin-top:15px;
 }
 
-.legend {
-  height:7px;
-  border-radius:20px;
-  background:linear-gradient(
-    90deg,#ff453a,#ff9f0a,#ffd60a,#38e68c
-  );
-  margin-top:16px;
+.secondary{
+ width:100%;
+ margin-top:10px;
+ padding:15px;
 }
 
-.labels {
-  display:flex;
-  justify-content:space-between;
-  font-size:11px;
-  color:#aaa;
-  margin-top:7px;
+.sheet{
+ position:fixed;
+ inset:0;
+ z-index:10;
+ background:#0d121a;
+ padding:
+ calc(env(safe-area-inset-top) + 18px)
+ 18px
+ calc(env(safe-area-inset-bottom) + 24px);
+ overflow:auto;
 }
 
-#mapStats {
-  border-radius:18px;
-  background:#ffffff08;
-  padding:15px;
-  line-height:1.7;
-  margin-top:18px;
-  font-size:14px;
+.sheetHeader{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ margin-bottom:20px;
 }
 
-.field {
-  display:block;
-  width:100%;
-  margin:12px 0;
-  border:1px solid #ffffff20;
-  border-radius:16px;
-  padding:15px;
-  font-size:16px;
-  background:#ffffff08;
-  outline:none;
+.sheetHeader h2{
+ margin:0;
+ font-size:26px;
+ letter-spacing:-1px;
 }
 
-.saved {
-  display:flex;
-  width:100%;
-  justify-content:space-between;
-  text-align:left;
-  padding:19px 15px;
-  background:#ffffff09;
-  border-radius:16px;
-  margin-bottom:10px;
+.close{
+ width:40px;
+ height:40px;
+ padding:0;
+ font-size:23px;
+ border-radius:50%;
 }
 
-.saved small {
-  color:#98a4af;
+#map{
+ width:100%;
+ aspect-ratio:1;
+ display:block;
+ background:#151c26;
+ border-radius:22px;
+ border:1px solid #ffffff14;
 }
 
-.danger {
-  color:#ff626a;
+.legend{
+ height:7px;
+ border-radius:20px;
+ background:linear-gradient(
+ 90deg,#ff453a,#ff9f0a,#ffd60a,#43e89a
+ );
+ margin-top:18px;
 }
 
-.hint {
-  color:#adb5c2;
-  font-size:13px;
-  line-height:1.6;
+.labels{
+ display:flex;
+ justify-content:space-between;
+ color:#adb5c2;
+ margin-top:7px;
+ font-size:11px;
 }
 
-.row {
-  display:flex;
-  gap:10px;
+.stats{
+ margin-top:18px;
+ border-radius:18px;
+ background:#ffffff08;
+ padding:16px;
+ line-height:1.8;
+ font-size:14px;
 }
 
-.row button {
-  flex:1;
+.field{
+ width:100%;
+ padding:15px;
+ border-radius:16px;
+ border:1px solid #ffffff20;
+ background:#ffffff09;
+ font-size:16px;
+ margin-bottom:12px;
 }
 
-@media(max-height:700px) {
-  #chart {height:23px}
-  #score {font-size:44px}
-  .panel {padding:12px 16px}
-  .reticle {width:36px;height:36px}
-  #scan {width:60px;height:60px}
+.item{
+ display:flex;
+ width:100%;
+ justify-content:space-between;
+ align-items:center;
+ text-align:left;
+ gap:10px;
+ background:#ffffff09;
+ padding:17px;
+ margin:9px 0;
+}
+
+.item small{
+ color:var(--muted);
+}
+
+.danger{
+ color:#ff626a;
+}
+
+.row{
+ display:flex;
+ gap:10px;
+}
+
+.row button{
+ flex:1;
+}
+
+@media(max-height:780px){
+ #score{font-size:43px}
+ #chart{height:23px}
+ #mini{width:78px;height:78px}
+ .panel{padding:11px 15px}
+ #scan{width:60px;height:60px}
+ .metrics strong{font-size:15px}
+ .toolbar{padding:7px}
+}
+
+@media(max-height:580px){
+ .miniRow{display:none}
+ #chart{display:none}
+ .cross{display:none}
 }
 </style>
 </head>
 
 <body>
 
-<video id="camera" autoplay muted playsinline></video>
+<video id="video" autoplay muted playsinline></video>
 <div class="shade"></div>
+<canvas id="ar"></canvas>
 
-<main class="app">
+<main id="app">
 
-  <div class="header">
-    <div class="logo">Signal<span>AR</span></div>
-    <div class="badge">BETA 0.2</div>
+<header>
+ <div class="logo">Signal<span>AR</span></div>
+ <div class="badge" id="badge">BETA 0.3</div>
+</header>
+
+<section class="glass panel">
+
+ <div class="network">
+  <div id="networkName">HONOR</div>
+  <button onclick="openNetworks()">Сменить</button>
+ </div>
+
+ <div class="quality">
+  <div id="score">—</div>
+  <div>
+   <div id="qualityText">Ожидание</div>
+   <div class="muted">Качество интернета / 100</div>
   </div>
+ </div>
 
-  <section class="glass panel">
+ <canvas id="chart" width="640" height="80"></canvas>
 
-    <div class="network">
-      <div id="networkName">HONOR</div>
-      <button onclick="openNetworks()">Сменить</button>
-    </div>
-
-    <div class="quality">
-      <div id="score">—</div>
-      <div>
-        <div id="description">Ожидание</div>
-        <div class="muted">Качество интернета / 100</div>
-      </div>
-    </div>
-
-    <canvas id="chart" width="640" height="84"></canvas>
-
-    <div class="metrics">
-      <div>
-        <strong id="latency">—</strong>
-        <small>Задержка HTTP</small>
-      </div>
-
-      <div>
-        <strong id="jitter">—</strong>
-        <small>Jitter</small>
-      </div>
-
-      <div>
-        <strong id="failures">—</strong>
-        <small>Сбои запросов</small>
-      </div>
-    </div>
-
-  </section>
-
-  <div class="spacer">
-    <div class="reticle">
-      <div id="dot"></div>
-    </div>
+ <div class="metrics">
+  <div>
+   <strong id="latency">—</strong>
+   <small>Задержка HTTP</small>
   </div>
-
-  <div class="glass" id="message">
-    Нажмите кнопку для начала
+  <div>
+   <strong id="jitter">—</strong>
+   <small>Jitter</small>
   </div>
-
-  <div class="glass toolbar">
-    <button class="tool" onclick="openMap()">
-      <b>▦</b>Карта
-    </button>
-
-    <button id="scan" onclick="toggleScan()"
-      aria-label="Начать или остановить измерение">
-      <div></div>
-    </button>
-
-    <button class="tool" onclick="openNetworks()">
-      <b>≋</b>Сети
-    </button>
+  <div>
+   <strong id="failures">—</strong>
+   <small>Сбои запросов</small>
   </div>
+ </div>
+
+</section>
+
+<div class="space">
+ <div class="cross"><div id="dot"></div></div>
+</div>
+
+<div class="miniRow">
+ <button id="miniButton" class="glass"
+  onclick="openMap()">
+  <canvas id="mini" width="260" height="260"></canvas>
+ </button>
+ <div class="glass" id="count">0 измерений</div>
+</div>
+
+<div id="status" class="glass">
+ Подготовка камеры…
+</div>
+
+<div class="glass toolbar">
+
+ <button class="tool" onclick="openMap()">
+  <b>▦</b>Карта
+ </button>
+
+ <button id="scan" onclick="toggleScan()"
+  aria-label="Начать или завершить сканирование">
+  <div></div>
+ </button>
+
+ <button class="tool" onclick="openHistory()">
+  <b>≋</b>История
+ </button>
+
+</div>
 
 </main>
 
-<div id="startScreen">
-  <div class="intro">
+<div id="intro">
+ <div class="introContent">
 
-    <div class="radar"></div>
+  <div class="radar"></div>
 
-    <h1>Signal<span>AR</span></h1>
+  <h1>Signal<span>AR</span></h1>
 
-    <p>
-      Исследуйте качество соединения
-      в разных частях помещения.
-    </p>
+  <p>
+   Исследуйте качество беспроводного соединения
+   в разных частях помещения.
+  </p>
 
-    <button class="primary" onclick="start(true)">
-      Открыть камеру
-    </button>
+  <button class="primary" onclick="startApp(true)">
+   Открыть камеру
+  </button>
 
-    <button class="secondary" onclick="start(false)">
-      Работать без камеры
-    </button>
+  <button class="secondary" onclick="startApp(false)">
+   Только измерение сети
+  </button>
 
-    <p style="font-size:12px">
-      Изображение камеры остаётся на устройстве.
-      Положение замеров отмечается вручную.
-    </p>
+  <p id="cvState" style="font-size:12px">
+   Загружаем компьютерное зрение…
+  </p>
 
-  </div>
+  <p style="font-size:12px">
+   Без регистрации и установки.<br>
+   Изображение обрабатывается на устройстве.
+  </p>
+
+ </div>
 </div>
 
 <section class="sheet hidden" id="mapSheet">
 
-  <div class="sheetHeader">
-    <h2>Карта покрытия</h2>
-    <button class="close" onclick="closeSheets()">×</button>
-  </div>
+ <div class="sheetHeader">
+  <h2>Карта покрытия</h2>
+  <button class="close" onclick="closeSheets()">×</button>
+ </div>
 
-  <h3 id="mapNetwork"></h3>
+ <h3 id="mapName"></h3>
 
-  <p class="hint" id="mapHint">
-    Коснитесь карты в том месте, где вы находитесь.
-    Карта — условный план вашей комнаты.
-  </p>
+ <canvas id="map" width="800" height="800"></canvas>
 
-  <canvas id="map" width="700" height="700"></canvas>
+ <div class="legend"></div>
 
-  <div class="legend"></div>
+ <div class="labels">
+  <span>Плохо</span>
+  <span>Средне</span>
+  <span>Отлично</span>
+ </div>
 
-  <div class="labels">
-    <span>Плохо</span>
-    <span>Средне</span>
-    <span>Отлично</span>
-  </div>
+ <div class="stats" id="mapStats"></div>
 
-  <div id="mapStats"></div>
+ <p class="muted">
+  Координаты относительные. Цвет между измерениями —
+  приблизительная интерполяция. Стены автоматически
+  не определяются.
+ </p>
 
-  <div class="row">
-    <button class="secondary" onclick="undoPoint()">
-      Отменить точку
-    </button>
+ <button class="primary" onclick="exportMap()">
+  Экспортировать карту
+ </button>
 
-    <button class="secondary" onclick="exportMap()">
-      Экспорт JSON
-    </button>
-  </div>
-
-  <button class="secondary danger" onclick="clearMap()">
-    Очистить карту
-  </button>
+ <button class="secondary danger"
+  onclick="deleteMap()">
+  Удалить сканирование
+ </button>
 
 </section>
 
 <section class="sheet hidden" id="networkSheet">
 
-  <div class="sheetHeader">
-    <h2>Мои сети</h2>
-    <button class="close" onclick="closeSheets()">×</button>
-  </div>
+ <div class="sheetHeader">
+  <h2>Сети</h2>
+  <button class="close" onclick="closeSheets()">×</button>
+ </div>
 
-  <p class="hint">
-    Safari не сообщает сайту название подключённой сети.
-    Выберите её вручную после подключения.
-  </p>
+ <p class="muted">
+  Подключитесь к нужной сети в настройках iPhone,
+  затем выберите её здесь.
+ </p>
 
-  <div id="networkList"></div>
+ <div id="networkList"></div>
 
-  <h3>Добавить сеть</h3>
+ <h3>Добавить сеть</h3>
 
-  <input id="newName" class="field"
-    placeholder="Название сети" maxlength="60">
+ <input id="newName" class="field"
+  maxlength="60" placeholder="Название сети">
 
-  <select id="newType" class="field">
-    <option value="Wi-Fi">Wi-Fi</option>
-    <option value="Wi-Fi 2.4 GHz">Wi-Fi 2.4 GHz</option>
-    <option value="Wi-Fi 5 GHz">Wi-Fi 5 GHz</option>
-    <option value="LTE">Мобильная LTE</option>
-    <option value="5G">Мобильная 5G</option>
-    <option value="Другая">Другая</option>
-  </select>
+ <select id="newType" class="field">
+  <option>Wi-Fi</option>
+  <option>Wi-Fi 2.4 GHz</option>
+  <option>Wi-Fi 5 GHz</option>
+  <option>LTE</option>
+  <option>5G</option>
+  <option>Другая</option>
+ </select>
 
-  <button class="primary" onclick="addNetwork()">
-    Создать карту сети
-  </button>
+ <button class="primary" onclick="addNetwork()">
+  Добавить сеть
+ </button>
+
+</section>
+
+<section class="sheet hidden" id="historySheet">
+
+ <div class="sheetHeader">
+  <h2>Мои сканирования</h2>
+  <button class="close" onclick="closeSheets()">×</button>
+ </div>
+
+ <div id="historyList"></div>
 
 </section>
 
 <script>
+"use strict";
+
 const $ = id => document.getElementById(id);
 
-const STORAGE_KEY = "signalAR-v02";
+const video = $("video");
+const ar = $("ar");
+const actx = ar.getContext("2d");
 
-let database;
+const storageKey = "SignalAR-03-final";
 
-try {
-  database = JSON.parse(
-    localStorage.getItem(STORAGE_KEY)
-  );
-} catch {}
+let db;
 
-if (!database || !Array.isArray(database.networks)
-    || !database.networks.length) {
-  database = {
-    selected:0,
-    networks:[
-      {
-        name:"HONOR",
-        type:"Wi-Fi",
-        points:[]
-      },
-      {
-        name:"Мобильный интернет",
-        type:"LTE",
-        points:[]
-      }
-    ]
-  };
+try{
+ db = JSON.parse(localStorage.getItem(storageKey));
+}catch{}
+
+if(!db || !Array.isArray(db.networks) ||
+   !db.networks.length || !Array.isArray(db.sessions)){
+ db={
+  selected:0,
+  networks:[
+   {name:"HONOR A105LFDV8",type:"Wi-Fi"},
+   {name:"Мобильный интернет",type:"LTE"}
+  ],
+  sessions:[]
+ };
 }
 
-let scanning = false;
-let history = [];
-let currentMetrics = null;
-let lastResult = 0;
-let generation = 0;
-let pending = null;
-let started = false;
-let storageWarning = false;
+if(!db.networks[db.selected]) db.selected=0;
 
-function network() {
-  return database.networks[database.selected];
+let CV=null;
+let cameraReady=false;
+let startup=false;
+let scanning=false;
+let session=null;
+let displayed=null;
+let storageError=false;
+
+let readings=[];
+let metrics=null;
+let generation=0;
+let pending=null;
+let lastResult=0;
+
+function save(){
+ try{
+  localStorage.setItem(storageKey,JSON.stringify(db));
+  storageError=false;
+ }catch{
+  if(!storageError){
+   alert("Не удалось сохранить карту. Экспортируйте её в файл.");
+  }
+  storageError=true;
+ }
 }
 
-function save() {
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(database)
-    );
-  } catch {
-    if (!storageWarning) {
-      alert(
-        "Нет доступа к локальному хранилищу. " +
-        "Экспортируйте карту перед закрытием."
-      );
-      storageWarning = true;
+function network(){
+ return db.networks[db.selected];
+}
+
+function refreshNetwork(){
+ $("networkName").textContent=
+  network().name+" · "+network().type;
+}
+
+function statusText(text){
+ $("status").textContent=text;
+}
+
+function clamp(n){
+ return Math.max(0,Math.min(100,n));
+}
+
+function color(n){
+ if(n===null)return "#9299a5";
+ if(n>=85)return "#43e89a";
+ if(n>=70)return "#9be368";
+ if(n>=55)return "#ffd60a";
+ if(n>=35)return "#ff9f0a";
+ return "#ff453a";
+}
+
+function label(n){
+ if(n>=85)return "Отличная связь";
+ if(n>=70)return "Хорошая связь";
+ if(n>=55)return "Средняя связь";
+ if(n>=35)return "Нестабильная";
+ return "Плохая связь";
+}
+
+function resize(){
+ const ratio=Math.min(devicePixelRatio||1,2);
+ ar.width=Math.round(innerWidth*ratio);
+ ar.height=Math.round(innerHeight*ratio);
+}
+
+window.addEventListener("resize",resize);
+resize();
+
+async function loadCV(){
+ const end=Date.now()+90000;
+
+ while(Date.now()<end){
+  try{
+   if(window.cv){
+    const lib=await Promise.race([
+     Promise.resolve(window.cv),
+     new Promise(r=>setTimeout(()=>r(null),1000))
+    ]);
+
+    if(lib &&
+       typeof lib.Mat==="function" &&
+       typeof lib.calcOpticalFlowPyrLK==="function" &&
+       typeof lib.goodFeaturesToTrack==="function"){
+
+     CV=lib;
+
+     $("cvState").textContent=
+      "● Компьютерное зрение готово";
+
+     $("cvState").style.color="#43e89a";
+
+     if(cameraReady&&!scanning){
+      statusText("Направьте камеру на пол и нажмите Старт");
+     }
+
+     return;
     }
+   }
+  }catch{}
+
+  await new Promise(r=>setTimeout(r,400));
+ }
+
+ $("cvState").textContent="OpenCV не загружен";
+
+ if(cameraReady){
+  statusText("OpenCV недоступен. Перезагрузите страницу.");
+ }
+}
+
+async function startApp(withCamera){
+ if(startup)return;
+
+ startup=true;
+ $("intro").classList.add("hidden");
+
+ if(withCamera){
+  try{
+   const stream=await navigator.mediaDevices.getUserMedia({
+    video:{
+     facingMode:{ideal:"environment"},
+     width:{ideal:1280},
+     height:{ideal:720},
+     frameRate:{ideal:30}
+    },
+    audio:false
+   });
+
+   video.srcObject=stream;
+   await video.play();
+
+   cameraReady=true;
+
+   statusText(
+    CV
+    ?"Направьте камеру на пол и нажмите Старт"
+    :"Загружаем компьютерное зрение…"
+   );
+
+  }catch(error){
+   cameraReady=false;
+
+   statusText("Камера недоступна · Только измерение сети");
+
+   alert(
+    "Нет доступа к камере. Проверьте разрешения Safari "+
+    "и убедитесь, что сайт работает через HTTPS."
+   );
   }
+ }else{
+  statusText("Измерение сети без камеры");
+ }
+
+ measurementLoop();
 }
 
-function color(score) {
-  if (score === null) return "#8e939e";
-  if (score >= 85) return "#38e68c";
-  if (score >= 70) return "#9be368";
-  if (score >= 55) return "#ffd60a";
-  if (score >= 35) return "#ff9f0a";
-  return "#ff453a";
-}
+async function probe(){
+ const controller=new AbortController();
+ pending=controller;
 
-function description(score) {
-  if (score >= 85) return "Отличная связь";
-  if (score >= 70) return "Хорошая связь";
-  if (score >= 55) return "Средняя связь";
-  if (score >= 35) return "Нестабильная";
-  return "Плохая связь";
-}
+ const token=generation;
 
-function clamp(number) {
-  return Math.max(0,Math.min(100,number));
-}
+ const timer=setTimeout(()=>controller.abort(),3000);
 
-function refreshNetwork() {
-  $("networkName").textContent =
-    network().name + " · " + network().type;
-}
+ let latency=null;
+ let serverError=false;
 
-async function start(withCamera) {
-  if (started) return;
-  started = true;
+ try{
+  const url=new URL(location.href);
+  url.hash="";
+  url.searchParams.set("_probe",Date.now());
 
-  $("startScreen").classList.add("hidden");
+  const t=performance.now();
 
-  if (withCamera) {
-    try {
-      const stream =
-        await navigator.mediaDevices.getUserMedia({
-          video:{
-            facingMode:{ideal:"environment"},
-            width:{ideal:1280},
-            height:{ideal:720}
-          },
-          audio:false
-        });
-
-      $("camera").srcObject = stream;
-      await $("camera").play();
-
-    } catch {
-      alert(
-        "Камера недоступна. Проверьте HTTPS " +
-        "и разрешение камеры в Safari. " +
-        "Измерения можно продолжить без неё."
-      );
-    }
-  }
-
-  toggleScan();
-  measurementLoop();
-}
-
-async function probe() {
-  const controller = new AbortController();
-  pending = controller;
-
-  const token = generation;
-
-  const timer = setTimeout(
-    () => controller.abort(),3000
-  );
-
-  let result = {
-    latency:null,
-    error:null
-  };
-
-  try {
-    const url = new URL(location.href);
-    url.hash = "";
-    url.searchParams.set("_measurement",Date.now());
-
-    const begin = performance.now();
-
-    const response = await fetch(url,{
-      method:"HEAD",
-      cache:"no-store",
-      signal:controller.signal
-    });
-
-    if (response.ok) {
-      result.latency = performance.now() - begin;
-    } else {
-      result.error = "HTTP " + response.status;
-    }
-
-  } catch (error) {
-    result.error =
-      error.name === "AbortError"
-      ? "Тайм-аут"
-      : "Ошибка соединения";
-  } finally {
-    clearTimeout(timer);
-    if (pending === controller) pending = null;
-  }
-
-  if (
-    token !== generation ||
-    !scanning ||
-    document.hidden
-  ) return;
-
-  history.push(result);
-
-  if (history.length > 12) {
-    history.shift();
-  }
-
-  recalculate();
-}
-
-async function measurementLoop() {
-  while (true) {
-    if (scanning && !document.hidden) {
-      await probe();
-    }
-
-    await new Promise(resolve =>
-      setTimeout(resolve,650)
-    );
-  }
-}
-
-function recalculate() {
-  const valid = history
-    .map(item => item.latency)
-    .filter(item => item !== null);
-
-  const failures =
-    100 * (history.length - valid.length)
-    / history.length;
-
-  $("failures").textContent =
-    Math.round(failures) + "%";
-
-  drawChart();
-
-  if (valid.length < 3) {
-    currentMetrics = null;
-
-    $("score").textContent = "—";
-    $("score").style.color = "#aaa";
-    $("latency").textContent = "—";
-    $("jitter").textContent = "—";
-    $("dot").style.background = "#aaa";
-
-    $("description").textContent =
-      history.length >= 3 && !valid.length
-      ? "Нет ответа сервера"
-      : "Сбор данных";
-
-    $("message").textContent =
-      history.length >= 3 && !valid.length
-      ? "Проверьте сеть или доступность сервера"
-      : "Измеряем соединение...";
-
-    refreshMapHint();
-    return;
-  }
-
-  const avg =
-    valid.reduce((a,b) => a+b,0)
-    / valid.length;
-
-  let jitter = 0;
-
-  for (let i=1;i<valid.length;i++) {
-    jitter += Math.abs(valid[i]-valid[i-1]);
-  }
-
-  jitter /= valid.length-1;
-
-  // Начальная эвристика оценки HTTP-соединения.
-  // Не является оценкой RSSI.
-  const latencyScore =
-    clamp(100-Math.max(0,avg-20)*0.55);
-
-  const jitterScore =
-    clamp(100-jitter*1.8);
-
-  const score = Math.round(
-    (latencyScore*0.6+jitterScore*0.4)
-    * Math.pow(1-failures/100,2)
-  );
-
-  currentMetrics = {
-    latency:Math.round(avg),
-    jitter:Math.round(jitter),
-    failures:Number(failures.toFixed(1)),
-    score,
-    samples:history.length
-  };
-
-  lastResult = Date.now();
-
-  $("score").textContent = score;
-  $("score").style.color = color(score);
-
-  $("dot").style.background = color(score);
-  $("dot").style.color = color(score);
-
-  $("description").textContent =
-    description(score);
-
-  $("latency").textContent =
-    Math.round(avg)+" мс";
-
-  $("jitter").textContent =
-    Math.round(jitter)+" мс";
-
-  $("message").textContent =
-    "● Измерение · " +
-    network().points.length +
-    " точек · Откройте карту";
-
-  refreshMapHint();
-}
-
-function drawChart() {
-  const canvas = $("chart");
-  const ctx = canvas.getContext("2d");
-
-  const w = canvas.width;
-  const h = canvas.height;
-
-  ctx.clearRect(0,0,w,h);
-
-  ctx.strokeStyle = "#ffffff15";
-  ctx.lineWidth = 1;
-
-  for (let y=15;y<h;y+=24) {
-    ctx.beginPath();
-    ctx.moveTo(0,y);
-    ctx.lineTo(w,y);
-    ctx.stroke();
-  }
-
-  let previous = null;
-
-  history.forEach((item,i) => {
-    const x = 8+i*(w-16)/11;
-
-    if (item.latency === null) {
-      ctx.fillStyle = "#ff453a";
-      ctx.fillRect(x-3,4,6,h-8);
-      previous = null;
-      return;
-    }
-
-    const y = h-8-Math.min(
-      1,item.latency/180
-    )*(h-16);
-
-    const c = color(
-      clamp(100-item.latency*0.5)
-    );
-
-    if (previous) {
-      ctx.strokeStyle = c;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(previous.x,previous.y);
-      ctx.lineTo(x,y);
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = c;
-    ctx.beginPath();
-    ctx.arc(x,y,4,0,Math.PI*2);
-    ctx.fill();
-
-    previous = {x,y};
-  });
-}
-
-function resetMeasurements() {
-  generation++;
-
-  if (pending) pending.abort();
-
-  history = [];
-  currentMetrics = null;
-  lastResult = 0;
-
-  $("score").textContent = "—";
-  $("score").style.color = "#aaa";
-  $("latency").textContent = "—";
-  $("jitter").textContent = "—";
-  $("failures").textContent = "—";
-  $("description").textContent = "Сбор данных";
-  $("dot").style.background = "#aaa";
-
-  drawChart();
-}
-
-function toggleScan() {
-  scanning = !scanning;
-
-  $("scan").classList.toggle(
-    "active",scanning
-  );
-
-  resetMeasurements();
-
-  $("message").textContent = scanning
-    ? "Начинаем измерение..."
-    : "Измерение остановлено";
-
-  if (!scanning) {
-    $("description").textContent = "Пауза";
-  }
-}
-
-function closeSheets() {
-  $("mapSheet").classList.add("hidden");
-  $("networkSheet").classList.add("hidden");
-}
-
-function openMap() {
-  closeSheets();
-
-  $("mapSheet").classList.remove("hidden");
-
-  $("mapNetwork").textContent =
-    network().name+" · "+network().type;
-
-  refreshMapHint();
-  drawMap();
-}
-
-function refreshMapHint() {
-  if (!scanning) {
-    $("mapHint").textContent =
-      "Для добавления точек запустите измерение.";
-    return;
-  }
-
-  if (!currentMetrics ||
-      currentMetrics.samples < 6) {
-    $("mapHint").textContent =
-      "Остановитесь в нужном месте. Собираем данные...";
-    return;
-  }
-
-  $("mapHint").textContent =
-    "Сейчас: "+currentMetrics.score+
-    "/100 · "+currentMetrics.latency+
-    " мс. Коснитесь карты в месте вашего замера.";
-}
-
-$("map").addEventListener("click",event => {
-  if (!scanning ||
-      !currentMetrics ||
-      currentMetrics.samples < 6 ||
-      Date.now()-lastResult > 4500) {
-
-    alert(
-      "Дождитесь свежих измерений. " +
-      "Перед отметкой желательно постоять " +
-      "на месте около 8–10 секунд."
-    );
-
-    return;
-  }
-
-  const rect = $("map").getBoundingClientRect();
-
-  const x = (event.clientX-rect.left)/rect.width;
-  const y = (event.clientY-rect.top)/rect.height;
-
-  network().points.push({
-    x,y,
-    ...currentMetrics,
-    timestamp:Date.now()
+  const response=await fetch(url,{
+   method:"HEAD",
+   cache:"no-store",
+   signal:controller.signal
   });
 
-  save();
-  drawMap();
-  resetMeasurements();
-  refreshMapHint();
+  if(response.ok){
+   latency=performance.now()-t;
+  }else{
+   serverError=true;
+  }
+
+ }catch{}finally{
+  clearTimeout(timer);
+  if(pending===controller)pending=null;
+ }
+
+ if(token!==generation||document.hidden)return;
+
+ readings.push({latency,serverError});
+
+ if(readings.length>12)readings.shift();
+
+ calculateMetrics();
+}
+
+async function measurementLoop(){
+ while(true){
+  if(!document.hidden){
+   await probe();
+  }
+
+  await new Promise(r=>setTimeout(r,600));
+ }
+}
+
+function clearReadings(){
+ generation++;
+
+ if(pending)pending.abort();
+
+ readings=[];
+ metrics=null;
+ lastResult=0;
+
+ $("score").textContent="—";
+ $("score").style.color="#aaa";
+ $("qualityText").textContent="Измерение…";
+ $("latency").textContent="—";
+ $("jitter").textContent="—";
+ $("failures").textContent="—";
+ $("dot").style.background="#aaa";
+
+ drawChart();
+}
+
+function calculateMetrics(){
+ const valid=readings
+  .filter(r=>r.latency!==null)
+  .map(r=>r.latency);
+
+ const failures=
+  100*(readings.length-valid.length)/readings.length;
+
+ $("failures").textContent=
+  Math.round(failures)+"%";
+
+ drawChart();
+
+ if(valid.length<3){
+  metrics=null;
+  $("score").textContent="—";
+  $("score").style.color="#aaa";
+  $("latency").textContent="—";
+  $("jitter").textContent="—";
+
+  $("qualityText").textContent=
+   readings.length>=3&&!valid.length
+    ? "Нет ответа сервера"
+    : "Сбор данных";
+
+  return;
+ }
+
+ const avg=
+  valid.reduce((a,b)=>a+b,0)/valid.length;
+
+ let jitter=0;
+
+ for(let i=1;i<valid.length;i++){
+  jitter+=Math.abs(valid[i]-valid[i-1]);
+ }
+
+ jitter/=valid.length-1;
+
+ const quality=Math.round(
+  (
+   clamp(100-Math.max(0,avg-20)*.55)*.6+
+   clamp(100-jitter*1.8)*.4
+  )*
+  Math.pow(1-failures/100,2)
+ );
+
+ metrics={
+  latency:Math.round(avg),
+  jitter:Math.round(jitter),
+  failures:Number(failures.toFixed(1)),
+  score:quality,
+  samples:readings.length
+ };
+
+ lastResult=Date.now();
+
+ $("score").textContent=quality;
+ $("score").style.color=color(quality);
+ $("qualityText").textContent=label(quality);
+
+ $("dot").style.color=color(quality);
+ $("dot").style.background=color(quality);
+
+ $("latency").textContent=Math.round(avg)+" мс";
+ $("jitter").textContent=Math.round(jitter)+" мс";
+}
+
+function drawChart(){
+ const canvas=$("chart");
+ const c=canvas.getContext("2d");
+
+ const w=canvas.width;
+ const h=canvas.height;
+
+ c.clearRect(0,0,w,h);
+
+ c.strokeStyle="#ffffff18";
+ c.lineWidth=1;
+
+ for(let y=15;y<h;y+=24){
+  c.beginPath();
+  c.moveTo(0,y);
+  c.lineTo(w,y);
+  c.stroke();
+ }
+
+ let last=null;
+
+ readings.forEach((r,i)=>{
+  const x=8+i*(w-16)/11;
+
+  if(r.latency===null){
+   c.fillStyle="#ff453a";
+   c.fillRect(x-2,6,4,h-12);
+   last=null;
+   return;
+  }
+
+  const y=h-8-Math.min(1,r.latency/180)*(h-16);
+
+  c.strokeStyle=color(clamp(100-r.latency*.5));
+  c.fillStyle=c.strokeStyle;
+  c.lineWidth=4;
+
+  if(last){
+   c.beginPath();
+   c.moveTo(last.x,last.y);
+   c.lineTo(x,y);
+   c.stroke();
+  }
+
+  c.beginPath();
+  c.arc(x,y,4,0,Math.PI*2);
+  c.fill();
+
+  last={x,y};
+ });
+}
+
+// Компьютерное зрение
+
+const W=320;
+const H=400;
+
+const frameCanvas=document.createElement("canvas");
+
+frameCanvas.width=W;
+frameCanvas.height=H;
+
+const frameCtx=frameCanvas.getContext("2d",{
+ willReadFrequently:true
 });
 
-function drawMap() {
-  const canvas = $("map");
-  const ctx = canvas.getContext("2d");
+let oldGray=null;
+let oldPoints=null;
 
-  const w = canvas.width;
-  const h = canvas.height;
+let px=0;
+let py=0;
+let angle=0;
 
-  ctx.clearRect(0,0,w,h);
+let lastFrame=0;
+let lost=0;
+let stationary=0;
+let goodTracking=false;
+let latestConfidence=0;
 
-  ctx.fillStyle = "#151b24";
-  ctx.fillRect(0,0,w,h);
+function dispose(mat){
+ if(mat){
+  try{mat.delete();}catch{}
+ }
+}
 
-  ctx.strokeStyle = "#ffffff13";
-  ctx.lineWidth = 1;
+function resetVision(){
+ dispose(oldGray);
+ dispose(oldPoints);
 
-  for (let i=0;i<=14;i++) {
-    const n = i*w/14;
+ oldGray=null;
+ oldPoints=null;
 
-    ctx.beginPath();
-    ctx.moveTo(n,0);
-    ctx.lineTo(n,h);
-    ctx.moveTo(0,n);
-    ctx.lineTo(w,n);
-    ctx.stroke();
+ lost=0;
+ stationary=0;
+ goodTracking=false;
+
+ actx.clearRect(0,0,ar.width,ar.height);
+}
+
+function getGray(){
+ const vw=video.videoWidth;
+ const vh=video.videoHeight;
+
+ if(!vw||!vh)return null;
+
+ const scale=Math.max(W/vw,H/vh);
+
+ const sw=W/scale;
+ const sh=H/scale;
+
+ frameCtx.drawImage(
+  video,
+  (vw-sw)/2,
+  (vh-sh)/2,
+  sw,sh,
+  0,0,W,H
+ );
+
+ const rgba=CV.imread(frameCanvas);
+ const gray=new CV.Mat();
+
+ try{
+  CV.cvtColor(rgba,gray,CV.COLOR_RGBA2GRAY);
+  return gray;
+ }catch(error){
+  dispose(gray);
+  throw error;
+ }finally{
+  dispose(rgba);
+ }
+}
+
+function features(gray){
+ const points=new CV.Mat();
+ const mask=new CV.Mat();
+
+ try{
+  CV.goodFeaturesToTrack(
+   gray,points,100,.015,9,mask,5,false,.04
+  );
+
+  return points;
+ }catch(error){
+  dispose(points);
+  throw error;
+ }finally{
+  dispose(mask);
+ }
+}
+
+function estimate(matches){
+ if(matches.length<12)return null;
+
+ let best=[];
+
+ for(let k=0;k<65;k++){
+  const a=matches[
+   Math.floor(Math.random()*matches.length)
+  ];
+
+  const b=matches[
+   Math.floor(Math.random()*matches.length)
+  ];
+
+  const ux=b.ax-a.ax;
+  const uy=b.ay-a.ay;
+
+  const vx=b.bx-a.bx;
+  const vy=b.by-a.by;
+
+  const d=Math.hypot(ux,uy);
+
+  if(d<45)continue;
+
+  const scale=Math.hypot(vx,vy)/d;
+
+  if(scale<.94||scale>1.06)continue;
+
+  const theta=Math.atan2(
+   ux*vy-uy*vx,
+   ux*vx+uy*vy
+  );
+
+  if(Math.abs(theta)>.2)continue;
+
+  const c=Math.cos(theta);
+  const s=Math.sin(theta);
+
+  const tx=a.bx-(c*a.ax-s*a.ay);
+  const ty=a.by-(s*a.ax+c*a.ay);
+
+  const inliers=[];
+
+  for(const p of matches){
+   const x=c*p.ax-s*p.ay+tx;
+   const y=s*p.ax+c*p.ay+ty;
+
+   if(Math.hypot(p.bx-x,p.by-y)<3.5){
+    inliers.push(p);
+   }
   }
 
-  const points = network().points;
+  if(inliers.length>best.length)best=inliers;
+ }
 
-  // Локальная интерполяция соседних измерений.
-  // Неизмеренные дальние области остаются пустыми.
-  if (points.length) {
-    const step = 8;
+ if(best.length<12 ||
+    best.length<matches.length*.55)return null;
 
-    for (let x=0;x<w;x+=step) {
-      for (let y=0;y<h;y+=step) {
-        let total = 0;
-        let weights = 0;
-        let nearest = Infinity;
+ let ax=0,ay=0,bx=0,by=0;
 
-        for (const point of points) {
-          const dx = point.x*w-x;
-          const dy = point.y*h-y;
-          const d2 = dx*dx+dy*dy;
+ for(const p of best){
+  ax+=p.ax;
+  ay+=p.ay;
+  bx+=p.bx;
+  by+=p.by;
+ }
 
-          if (d2>120*120) continue;
+ ax/=best.length;
+ ay/=best.length;
+ bx/=best.length;
+ by/=best.length;
 
-          const weight = 1/(d2+250);
+ let dot=0;
+ let cross=0;
 
-          total += point.score*weight;
-          weights += weight;
-          nearest = Math.min(nearest,d2);
-        }
+ for(const p of best){
+  const u=p.ax-ax;
+  const v=p.ay-ay;
+  const r=p.bx-bx;
+  const t=p.by-by;
 
-        if (!weights) continue;
+  dot+=u*r+v*t;
+  cross+=u*t-v*r;
+ }
 
-        ctx.globalAlpha =
-          0.5*(1-Math.sqrt(nearest)/120);
+ const theta=Math.atan2(cross,dot);
 
-        ctx.fillStyle = color(total/weights);
-        ctx.fillRect(x,y,step,step);
-      }
+ const c=Math.cos(theta);
+ const s=Math.sin(theta);
+
+ return{
+  theta,
+  tx:bx-(c*ax-s*ay),
+  ty:by-(s*ax+c*ay),
+  confidence:best.length/matches.length
+ };
+}
+
+function getMotion(gray){
+ const next=new CV.Mat();
+ const status=new CV.Mat();
+ const err=new CV.Mat();
+
+ try{
+  CV.calcOpticalFlowPyrLK(
+   oldGray,gray,oldPoints,next,status,err
+  );
+
+  const matches=[];
+
+  for(let i=0;i<status.rows;i++){
+   if(status.data[i]!==1)continue;
+   if(err.data32F[i]>30)continue;
+
+   const ax=oldPoints.data32F[i*2]-W/2;
+   const ay=oldPoints.data32F[i*2+1]-H/2;
+
+   const bx=next.data32F[i*2]-W/2;
+   const by=next.data32F[i*2+1]-H/2;
+
+   if(!Number.isFinite(bx)||
+      !Number.isFinite(by))continue;
+
+   matches.push({ax,ay,bx,by});
+  }
+
+  return estimate(matches);
+
+ }finally{
+  dispose(next);
+  dispose(status);
+  dispose(err);
+ }
+}
+
+function toggleScan(){
+ if(scanning){
+  finishScan("Сканирование завершено");
+  return;
+ }
+
+ if(!cameraReady){
+  alert(
+   "Для пространственной карты нужна камера. "+
+   "Перезагрузите страницу и разрешите доступ."
+  );
+  return;
+ }
+
+ if(!CV){
+  alert("Дождитесь загрузки компьютерного зрения.");
+  return;
+ }
+
+ resetVision();
+
+ px=0;
+ py=0;
+ angle=0;
+
+ session={
+  id:Date.now(),
+  date:new Date().toISOString(),
+  name:network().name,
+  type:network().type,
+  source:"HTTP HEAD",
+  endpoint:location.origin,
+  coordinates:"relative-planar-units",
+  points:[],
+  trail:[{x:0,y:0}]
+ };
+
+ displayed=session;
+
+ scanning=true;
+
+ $("scan").classList.add("active");
+ $("badge").textContent="● REC";
+ $("badge").style.color="#43e89a";
+ $("count").textContent="0 измерений";
+
+ statusText("Инициализация · Наведите камеру на пол");
+
+ renderMini();
+}
+
+function persistSession(){
+ if(!session||!session.points.length)return;
+
+ const i=db.sessions.findIndex(s=>s.id===session.id);
+
+ if(i<0){
+  db.sessions.unshift(session);
+ }else{
+  db.sessions[i]=session;
+ }
+
+ save();
+}
+
+function finishScan(reason){
+ if(!scanning)return;
+
+ scanning=false;
+
+ persistSession();
+ resetVision();
+
+ $("scan").classList.remove("active");
+ $("badge").textContent="BETA 0.3";
+ $("badge").style.color="white";
+
+ statusText(reason);
+
+ renderMini();
+}
+
+function trackingLost(){
+ goodTracking=false;
+ stationary=0;
+ lost++;
+
+ actx.clearRect(0,0,ar.width,ar.height);
+
+ if(oldGray){
+  statusText("Трекинг потерян · Не меняйте положение камеры");
+
+  if(lost>14){
+   finishScan("Трекинг потерян · Сканирование остановлено");
+  }
+ }else{
+  statusText("Мало ориентиров · Наведите на текстуру пола");
+ }
+}
+
+function processFrame(){
+ if(!scanning||!CV||video.readyState<2)return;
+
+ let gray=null;
+ let detected=null;
+
+ try{
+  gray=getGray();
+
+  if(!gray)return;
+
+  detected=features(gray);
+
+  if(detected.rows<12){
+   trackingLost();
+   return;
+  }
+
+  if(oldGray){
+   const motion=getMotion(gray);
+
+   if(!motion ||
+      Math.hypot(motion.tx,motion.ty)>85){
+    trackingLost();
+    return;
+   }
+
+   lost=0;
+   goodTracking=true;
+   latestConfidence=motion.confidence;
+
+   angle-=motion.theta;
+
+   const c=Math.cos(angle);
+   const s=Math.sin(angle);
+
+   const dx=-(c*motion.tx-s*motion.ty);
+   const dy=-(s*motion.tx+c*motion.ty);
+
+   const movement=Math.hypot(dx,dy);
+
+   if(movement>.5){
+    px+=dx;
+    py+=dy;
+   }
+
+   const trail=session.trail;
+   const last=trail[trail.length-1];
+
+   if(Math.hypot(px-last.x,py-last.y)>8){
+    trail.push({x:px,y:py});
+
+    if(trail.length>4000)trail.shift();
+   }
+
+   if(movement>2 ||
+      Math.abs(motion.theta)>.018){
+    stationary=0;
+
+    statusText("Двигайтесь медленно · Остановитесь для замера");
+
+   }else{
+    const nearby=session.points.some(p=>
+     Math.hypot(p.x-px,p.y-py)<80
+    );
+
+    if(nearby){
+     stationary=0;
+     statusText("Точка измерена · Перейдите дальше");
+    }else{
+     if(!stationary){
+      stationary=Date.now();
+      clearReadings();
+     }
+
+     const seconds=(Date.now()-stationary)/1000;
+
+     statusText(
+      "Измерение · "+
+      Math.min(5,Math.floor(seconds))+
+      " / 5 сек"
+     );
+
+     if(seconds>=5 &&
+        metrics &&
+        metrics.samples>=5 &&
+        Date.now()-lastResult<3500){
+
+      session.points.push({
+       x:px,
+       y:py,
+       ...metrics,
+       trackingConfidence:latestConfidence,
+       time:Date.now()
+      });
+
+      $("count").textContent=
+       session.points.length+" измерений";
+
+      stationary=0;
+
+      persistSession();
+
+      statusText("✓ Точка сохранена · Перейдите дальше");
+     }else if(seconds>7&&!metrics){
+      statusText("Нет достоверного ответа сервера");
+     }
     }
+   }
   }
 
-  ctx.globalAlpha = 1;
+  dispose(oldGray);
+  dispose(oldPoints);
 
-  for (const point of points) {
-    const x = point.x*w;
-    const y = point.y*h;
+  oldGray=gray;
+  oldPoints=detected;
 
-    ctx.fillStyle = color(point.score);
-    ctx.strokeStyle = "#ffffffcc";
-    ctx.lineWidth = 2;
+  gray=null;
+  detected=null;
 
-    ctx.beginPath();
-    ctx.arc(x,y,19,0,Math.PI*2);
-    ctx.fill();
-    ctx.stroke();
+ }catch(error){
+  console.error(error);
 
-    ctx.fillStyle = "#10151c";
-    ctx.font = "bold 16px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
+  finishScan("Ошибка компьютерного зрения");
+ }finally{
+  dispose(gray);
+  dispose(detected);
+ }
+}
 
-    ctx.fillText(
-      String(point.score),x,y
-    );
+function drawAR(){
+ const w=ar.width;
+ const h=ar.height;
+
+ actx.clearRect(0,0,w,h);
+
+ if(!scanning||!session||!goodTracking)return;
+
+ const vw=video.videoWidth;
+ const vh=video.videoHeight;
+
+ if(!vw||!vh)return;
+
+ const scale=
+  Math.max(w/vw,h/vh)/
+  Math.max(W/vw,H/vh);
+
+ const c=Math.cos(angle);
+ const s=Math.sin(angle);
+
+ function project(p){
+  const dx=p.x-px;
+  const dy=p.y-py;
+
+  return{
+   x:w/2+(c*dx+s*dy)*scale,
+   y:h/2+(-s*dx+c*dy)*scale
+  };
+ }
+
+ actx.beginPath();
+
+ session.trail.forEach((p,i)=>{
+  const q=project(p);
+
+  if(i===0)actx.moveTo(q.x,q.y);
+  else actx.lineTo(q.x,q.y);
+ });
+
+ actx.strokeStyle="#ffffff77";
+ actx.lineWidth=3;
+ actx.setLineDash([12,16]);
+ actx.stroke();
+ actx.setLineDash([]);
+
+ for(const point of session.points){
+  const q=project(point);
+
+  if(q.x< -80||q.x>w+80||
+     q.y< -80||q.y>h+80)continue;
+
+  const signalColor=color(point.score);
+
+  actx.save();
+
+  actx.shadowColor=signalColor;
+  actx.shadowBlur=35;
+
+  actx.fillStyle=signalColor;
+
+  actx.beginPath();
+  actx.arc(q.x,q.y,31,0,Math.PI*2);
+  actx.fill();
+
+  actx.shadowBlur=0;
+  actx.strokeStyle="#ffffffcc";
+  actx.lineWidth=3;
+  actx.stroke();
+
+  actx.fillStyle="#0c1811";
+  actx.font="bold 24px Arial";
+  actx.textAlign="center";
+  actx.textBaseline="middle";
+
+  actx.fillText(String(point.score),q.x,q.y);
+
+  actx.restore();
+ }
+}
+
+// Отрисовка карт
+
+function renderMap(canvas,data,small=false){
+ const c=canvas.getContext("2d");
+
+ const w=canvas.width;
+ const h=canvas.height;
+
+ c.globalAlpha=1;
+ c.fillStyle="#121a24";
+ c.fillRect(0,0,w,h);
+
+ c.strokeStyle="#ffffff10";
+ c.lineWidth=1;
+
+ const grid=w/12;
+
+ for(let i=0;i<=12;i++){
+  c.beginPath();
+
+  c.moveTo(i*grid,0);
+  c.lineTo(i*grid,h);
+
+  c.moveTo(0,i*grid);
+  c.lineTo(w,i*grid);
+
+  c.stroke();
+ }
+
+ if(!data)return;
+
+ const all=[
+  ...data.trail,
+  ...data.points
+ ];
+
+ const live=data===session&&scanning;
+
+ if(live)all.push({x:px,y:py});
+
+ if(!all.length)return;
+
+ let minX=Infinity;
+ let maxX=-Infinity;
+ let minY=Infinity;
+ let maxY=-Infinity;
+
+ for(const p of all){
+  minX=Math.min(minX,p.x);
+  maxX=Math.max(maxX,p.x);
+  minY=Math.min(minY,p.y);
+  maxY=Math.max(maxY,p.y);
+ }
+
+ const margin=small?25:65;
+
+ const scale=Math.min(
+  (w-margin*2)/Math.max(300,maxX-minX),
+  (h-margin*2)/Math.max(300,maxY-minY)
+ );
+
+ function project(p){
+  return{
+   x:w/2+(p.x-(minX+maxX)/2)*scale,
+   y:h/2+(p.y-(minY+maxY)/2)*scale
+  };
+ }
+
+ if(!small&&data.points.length){
+  const projected=data.points.map(p=>({
+   ...project(p),score:p.score
+  }));
+
+  const radius=Math.max(35,Math.min(160,140*scale));
+  const step=10;
+
+  for(let x=0;x<w;x+=step){
+   for(let y=0;y<h;y+=step){
+    let sum=0;
+    let weights=0;
+    let nearest=Infinity;
+
+    for(const point of projected){
+     const dx=point.x-x;
+     const dy=point.y-y;
+     const d2=dx*dx+dy*dy;
+
+     if(d2>radius*radius)continue;
+
+     const weight=1/(d2+250);
+
+     sum+=point.score*weight;
+     weights+=weight;
+     nearest=Math.min(nearest,d2);
+    }
+
+    if(!weights)continue;
+
+    c.globalAlpha=.55*(1-Math.sqrt(nearest)/radius);
+
+    c.fillStyle=color(sum/weights);
+    c.fillRect(x,y,step,step);
+   }
   }
 
-  if (!points.length) {
-    ctx.fillStyle = "#9da9bd";
-    ctx.font = "23px Arial";
-    ctx.textAlign = "center";
-    ctx.fillText(
-      "Коснитесь для добавления точки",
-      w/2,h/2
-    );
+  c.globalAlpha=1;
+ }
+
+ c.beginPath();
+
+ data.trail.forEach((p,i)=>{
+  const q=project(p);
+
+  if(!i)c.moveTo(q.x,q.y);
+  else c.lineTo(q.x,q.y);
+ });
+
+ c.lineWidth=small?3:5;
+ c.strokeStyle="#ffffff55";
+ c.stroke();
+
+ for(const point of data.points){
+  const q=project(point);
+
+  c.beginPath();
+  c.fillStyle=color(point.score);
+
+  c.arc(
+   q.x,q.y,small?9:22,0,Math.PI*2
+  );
+
+  c.fill();
+
+  c.strokeStyle="#ffffffbb";
+  c.lineWidth=small?1:2;
+  c.stroke();
+
+  if(!small){
+   c.fillStyle="#0a1810";
+   c.font="bold 18px Arial";
+   c.textAlign="center";
+   c.textBaseline="middle";
+   c.fillText(String(point.score),q.x,q.y);
   }
+ }
 
-  const avg = points.length
-    ? Math.round(
-        points.reduce((s,p)=>s+p.score,0)
-        /points.length
-      )
-    : "—";
+ if(live){
+  const q=project({x:px,y:py});
 
-  const poor = points.filter(
-    point => point.score<55
-  ).length;
+  c.beginPath();
+  c.fillStyle="#3897ff";
+  c.arc(q.x,q.y,small?8:13,0,Math.PI*2);
+  c.fill();
 
-  $("mapStats").innerHTML =
-    "Измерений: <b>"+points.length+"</b><br>"+
-    "Средняя оценка: <b>"+avg+"</b><br>"+
-    "Проблемных точек: <b>"+poor+"</b><br>"+
-    "<span class='muted'>Цвет между точками — " +
-    "приблизительная интерполяция.</span>";
+  c.strokeStyle="white";
+  c.lineWidth=3;
+  c.stroke();
+ }
 }
 
-function undoPoint() {
-  network().points.pop();
-  save();
-  drawMap();
+function renderMini(){
+ renderMap($("mini"),session,true);
 }
 
-function clearMap() {
-  if (!confirm(
-    "Очистить все измерения выбранной сети?"
-  )) return;
+function animationLoop(time){
+ if(scanning&&!document.hidden&&time-lastFrame>90){
+  lastFrame=time;
 
-  network().points = [];
+  processFrame();
+  drawAR();
+  renderMini();
+ }
 
-  save();
-  drawMap();
+ requestAnimationFrame(animationLoop);
 }
 
-function exportMap() {
-  const contents = {
-    version:"0.2",
-    source:"HTTP HEAD",
-    coordinateSystem:"normalized-manual-2d",
-    endpoint:location.origin,
-    exportedAt:new Date().toISOString(),
-    network:network()
+// Интерфейс
+
+function closeSheets(){
+ ["mapSheet","networkSheet","historySheet"]
+  .forEach(id=>$(id).classList.add("hidden"));
+}
+
+function openMap(data){
+ displayed=data||session||db.sessions[0]||null;
+
+ closeSheets();
+
+ $("mapSheet").classList.remove("hidden");
+
+ if(!displayed){
+  $("mapName").textContent="Нет измерений";
+  $("mapStats").textContent=
+   "Начните сканирование с камерой.";
+  renderMap($("map"),null);
+  return;
+ }
+
+ $("mapName").textContent=
+  displayed.name+" · "+displayed.type;
+
+ renderMap($("map"),displayed);
+
+ const points=displayed.points;
+
+ const avg=points.length
+  ? Math.round(
+    points.reduce((s,p)=>s+p.score,0)/points.length
+   )
+  : "—";
+
+ const delay=points.length
+  ? Math.round(
+    points.reduce((s,p)=>s+p.latency,0)/points.length
+   )
+  : "—";
+
+ const poor=points.filter(p=>p.score<55).length;
+
+ $("mapStats").innerHTML=
+  "Измерений: <b>"+points.length+"</b><br>"+
+  "Среднее качество: <b>"+avg+"</b><br>"+
+  "Средняя задержка: <b>"+delay+" мс</b><br>"+
+  "Проблемных точек: <b>"+poor+"</b>";
+}
+
+function exportMap(){
+ if(!displayed)return;
+
+ const blob=new Blob(
+  [JSON.stringify(displayed,null,2)],
+  {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(blob);
+
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="SignalAR-"+displayed.id+".json";
+
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+
+function deleteMap(){
+ if(!displayed)return;
+
+ if(!confirm("Удалить это сканирование?"))return;
+
+ if(displayed===session){
+  if(scanning)finishScan("Сканирование остановлено");
+
+  session=null;
+  $("count").textContent="0 измерений";
+  renderMini();
+ }
+
+ db.sessions=db.sessions.filter(
+  s=>s.id!==displayed.id
+ );
+
+ displayed=null;
+
+ save();
+ openHistory();
+}
+
+function openHistory(){
+ closeSheets();
+
+ $("historySheet").classList.remove("hidden");
+
+ const container=$("historyList");
+ container.replaceChildren();
+
+ if(!db.sessions.length){
+  container.textContent=
+   "Сохранённых сканирований пока нет.";
+  return;
+ }
+
+ for(const item of db.sessions){
+  const button=document.createElement("button");
+  button.className="item";
+
+  const name=document.createElement("span");
+  name.textContent=item.name+" · "+item.type;
+
+  const details=document.createElement("small");
+
+  details.textContent=
+   item.points.length+" точек · "+
+   new Date(item.date).toLocaleDateString("ru-RU");
+
+  button.append(name,details);
+
+  button.onclick=()=>openMap(item);
+
+  container.appendChild(button);
+ }
+}
+
+function openNetworks(){
+ closeSheets();
+
+ $("networkSheet").classList.remove("hidden");
+
+ const list=$("networkList");
+ list.replaceChildren();
+
+ db.networks.forEach((item,index)=>{
+  const button=document.createElement("button");
+
+  button.className="item";
+
+  const text=document.createElement("span");
+
+  text.textContent=
+   (index===db.selected?"✓ ":"")+
+   item.name+" · "+item.type;
+
+  button.appendChild(text);
+
+  button.onclick=()=>{
+   if(scanning)finishScan("Выбрана другая сеть");
+
+   db.selected=index;
+
+   session=null;
+   displayed=null;
+
+   refreshNetwork();
+   clearReadings();
+   renderMini();
+
+   $("count").textContent="0 измерений";
+
+   save();
+   closeSheets();
+
+   statusText("Сеть выбрана · Начните сканирование");
   };
 
-  const blob = new Blob(
-    [JSON.stringify(contents,null,2)],
-    {type:"application/json"}
-  );
-
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "SignalAR-"+Date.now()+".json";
-
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-
-  setTimeout(
-    ()=>URL.revokeObjectURL(url),
-    30000
-  );
+  list.appendChild(button);
+ });
 }
 
-function openNetworks() {
-  closeSheets();
+function addNetwork(){
+ const name=$("newName").value.trim();
 
-  $("networkSheet").classList.remove("hidden");
+ if(!name){
+  alert("Введите название сети.");
+  return;
+ }
 
-  const list = $("networkList");
-  list.replaceChildren();
+ if(scanning)finishScan("Выбрана другая сеть");
 
-  database.networks.forEach((item,index)=>{
-    const button = document.createElement("button");
-    button.className = "saved";
+ db.networks.push({
+  name,
+  type:$("newType").value
+ });
 
-    const name = document.createElement("span");
+ db.selected=db.networks.length-1;
 
-    name.textContent =
-      (index===database.selected ? "✓ " : "")+
-      item.name+" · "+item.type;
+ $("newName").value="";
 
-    const count = document.createElement("small");
+ session=null;
+ displayed=null;
 
-    count.textContent =
-      item.points.length+" точек";
+ save();
+ refreshNetwork();
+ clearReadings();
+ renderMini();
+ closeSheets();
 
-    button.append(name,count);
+ $("count").textContent="0 измерений";
 
-    button.onclick = ()=>{
-      database.selected = index;
-      save();
-      refreshNetwork();
-      resetMeasurements();
-      closeSheets();
-    };
-
-    list.appendChild(button);
-  });
-}
-
-function addNetwork() {
-  const name = $("newName").value.trim();
-
-  if (!name) {
-    alert("Укажите название сети");
-    return;
-  }
-
-  database.networks.push({
-    name,
-    type:$("newType").value,
-    points:[]
-  });
-
-  database.selected = database.networks.length-1;
-
-  $("newName").value="";
-
-  save();
-  refreshNetwork();
-  resetMeasurements();
-  closeSheets();
+ statusText("Новая сеть добавлена");
 }
 
 document.addEventListener("visibilitychange",()=>{
-  if (scanning) {
-    resetMeasurements();
+ if(document.hidden){
+  if(scanning){
+   finishScan("Сканирование остановлено при сворачивании");
   }
+
+  clearReadings();
+ }
 });
 
+window.addEventListener("pagehide",persistSession);
+
 refreshNetwork();
+renderMini();
 drawChart();
+loadCV();
+
+requestAnimationFrame(animationLoop);
 </script>
 
 </body>
